@@ -93,3 +93,9 @@ jobs:
     uses: $/.github/workflows/integration-tests.yaml
     permissions:
       contents: read
+
+  test-integration-k8s:
+    name: Test K8s Integration
+    uses: $/.github/workflows/k8s-integration-tests.yaml
+    permissions:
+      contents: read
