@@ -37,7 +37,7 @@ deny contains res if {
 	scan_result := scan_env_value(env)
 	scan_result.transgressionFound
 	res := result.new(
-		sprintf("Container definition contains a potentially sensitive in environment variable %q: %s", [env.name, scan_result.description]),
+		sprintf("Container definition contains a potentially sensitive environment variable %q: %s", [get_value(env.name), scan_result.description]),
 		container,
 	)
 }
@@ -49,7 +49,7 @@ deny contains res if {
 	some env in container.environment
 	is_sensitive_attr(get_value(env.name))
 	res := result.new(
-		sprintf("Container definition contains a potentially sensitive in environment variable name %q", [env.name]),
+		sprintf("Container definition contains a potentially sensitive environment variable name %q", [get_value(env.name)]),
 		container,
 	)
 }
