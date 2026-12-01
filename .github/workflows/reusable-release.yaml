@@ -36,7 +36,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - uses: actions/setup-go@v7.0.0
+      - uses: actions/setup-go@v7.1.0
         with:
           go-version-file: go.mod
 
@@ -44,7 +44,7 @@ jobs:
         run: make create-bundle
 
       - name: Setup-oras
-        uses: oras-project/setup-oras@v2.0.3
+        uses: oras-project/setup-oras@v2.0.4
 
       - name: Login to GitHub Packages Container registry
         uses: docker/login-action@v4.8.0
