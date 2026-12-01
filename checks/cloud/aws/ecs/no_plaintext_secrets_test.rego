@@ -35,7 +35,7 @@ test_deny_sensitive_env_name_message if {
 		"value": {"value": "development"},
 	}]}]}]}}}
 
-	test.assert_equal_message(`Container definition contains a potentially sensitive environment variable name "DATABASE_PASSWORD"`, check.deny) with input as inp
+	test.assert_equal_message(`Environment variable "DATABASE_PASSWORD" has a sensitive name`, check.deny) with input as inp
 }
 
 test_deny_secret_in_env_value_message if {
@@ -44,5 +44,14 @@ test_deny_secret_in_env_value_message if {
 		"value": {"value": "AIPA8YOHGIS58IBFDU3E"},
 	}]}]}]}}}
 
-	test.assert_equal_message(`Container definition contains a potentially sensitive environment variable "APP_CONFIG": Check for AWS Access Key Id`, check.deny) with input as inp
+	test.assert_equal_message(`Environment variable "APP_CONFIG" contains a potential secret (AWS Access Key Id)`, check.deny) with input as inp
+}
+
+test_deny_secret_in_env_value_message_without_prefix if {
+	inp := {"aws": {"ecs": {"taskdefinitions": [{"containerdefinitions": [{"environment": [{
+		"name": {"value": "APP_CONFIG"},
+		"value": {"value": "password=hunter22"},
+	}]}]}]}}}
+
+	test.assert_equal_message(`Environment variable "APP_CONFIG" contains a potential secret (Password literal text)`, check.deny) with input as inp
 }
