@@ -4,7 +4,20 @@ dockerfile:
       FROM debian:9
       RUN apt-get update && apt-get -y install vim && apt-get clean
       USER foo
+    - |-
+      FROM debian:9 AS base
+      USER foo
+
+      FROM base
+      RUN echo hello
   bad:
     - |-
       FROM debian:9
       RUN apt-get update && apt-get -y install vim && apt-get clean
+    - |-
+      FROM golang:1.22 AS build
+      USER foo
+      RUN go build -o /app .
+
+      FROM debian:9
+      COPY --from=build /app /app

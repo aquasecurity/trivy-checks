@@ -250,3 +250,146 @@ test_multi_stage_build_denied_if_last_stage_does_not_specify_user if {
 
 	count(r) == 1
 }
+
+test_multi_stage_build_denied_if_only_earlier_stage_uses_non_root if {
+	r := deny with input as {"Stages": [
+		{
+			"Name": "golang:1.22 AS build",
+			"Commands": [
+				{
+					"Cmd": "from",
+					"Value": ["golang:1.22", "AS", "build"],
+					"StartLine": 1,
+					"Stage": 0,
+				},
+				{
+					"Cmd": "user",
+					"Value": ["user1"],
+					"StartLine": 2,
+					"Stage": 0,
+				},
+			],
+		},
+		{
+			"Name": "alpine:3.14",
+			"Commands": [
+				{
+					"Cmd": "from",
+					"Value": ["alpine:3.14"],
+					"StartLine": 3,
+					"Stage": 1,
+				},
+				{
+					"Cmd": "copy",
+					"Value": ["--from=build", "/app", "/app"],
+					"StartLine": 4,
+					"Stage": 1,
+				},
+			],
+		},
+	]}
+
+	count(r) == 1
+	startswith(r[_].msg, "Specify at least 1 USER command in Dockerfile")
+}
+
+test_multi_stage_build_allowed_if_last_stage_inherits_non_root if {
+	r := deny with input as {"Stages": [
+		{
+			"Name": "alpine:3.14 AS base",
+			"Commands": [
+				{
+					"Cmd": "from",
+					"Value": ["alpine:3.14", "AS", "base"],
+					"StartLine": 1,
+					"Stage": 0,
+				},
+				{
+					"Cmd": "user",
+					"Value": ["user1"],
+					"StartLine": 2,
+					"Stage": 0,
+				},
+			],
+		},
+		{
+			"Name": "base AS app",
+			"Commands": [{
+				"Cmd": "from",
+				"Value": ["base", "AS", "app"],
+				"StartLine": 3,
+				"Stage": 1,
+			}],
+		},
+		{
+			"Name": "app",
+			"Commands": [
+				{
+					"Cmd": "from",
+					"Value": ["app"],
+					"StartLine": 4,
+					"Stage": 2,
+				},
+				{
+					"Cmd": "copy",
+					"Value": ["app", "/app"],
+					"StartLine": 5,
+					"Stage": 2,
+				},
+			],
+		},
+	]}
+
+	count(r) == 0
+}
+
+test_multi_stage_build_denied_if_last_stage_inherits_root if {
+	r := deny with input as {"Stages": [
+		{
+			"Name": "alpine:3.14 AS Base",
+			"Commands": [
+				{
+					"Cmd": "from",
+					"Value": ["alpine:3.14", "AS", "Base"],
+					"StartLine": 1,
+					"Stage": 0,
+				},
+				{
+					"Cmd": "user",
+					"Value": ["root"],
+					"StartLine": 2,
+					"Stage": 0,
+				},
+			],
+		},
+		{
+			"Name": "golang:1.22 AS build",
+			"Commands": [
+				{
+					"Cmd": "from",
+					"Value": ["golang:1.22", "AS", "build"],
+					"StartLine": 3,
+					"Stage": 1,
+				},
+				{
+					"Cmd": "user",
+					"Value": ["user1"],
+					"StartLine": 4,
+					"Stage": 1,
+				},
+			],
+		},
+		{
+			"Name": "base",
+			"Commands": [{
+				"Cmd": "from",
+				"Value": ["base"],
+				"StartLine": 5,
+				"Stage": 2,
+			}],
+		},
+	]}
+
+	count(r) == 1
+	startswith(r[_].msg, "Last USER command in Dockerfile should not be 'root'")
+}
