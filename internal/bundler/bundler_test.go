@@ -5,8 +5,10 @@ import (
 	"bytes"
 	"compress/gzip"
 	"io"
+	"io/fs"
 	"testing"
 	"testing/fstest"
+	"time"
 
 	"github.com/aquasecurity/trivy-checks/internal/bundler"
 	"github.com/stretchr/testify/assert"
@@ -89,4 +91,40 @@ func TestBundlerBuild(t *testing.T) {
 	}
 
 	assert.Equal(t, len(fsys), len(expectedFiles)+len(notExpectedFiles))
+}
+
+func TestBundlerBuildIsReproducible(t *testing.T) {
+	newFS := func(modTime time.Time, mode fs.FileMode) fstest.MapFS {
+		fsys := fstest.MapFS{}
+		for _, name := range []string{
+			"checks/kubernetes/a.rego",
+			"checks/kubernetes/b.rego",
+			"checks/cloud/a.rego",
+			"checks/docker/a.rego",
+			"lib/kubernetes/lib.rego",
+			"lib/cloud/lib.rego",
+			"lib/docker/lib.rego",
+			"lib/test/lib.rego",
+			"commands/kubernetes/a.yaml",
+			"commands/kubernetes/b.yaml",
+			"commands/config/a.yaml",
+			"pkg/compliance/a.yaml",
+			"pkg/compliance/b.yaml",
+		} {
+			fsys[name] = &fstest.MapFile{Data: []byte(name), ModTime: modTime, Mode: mode}
+		}
+		return fsys
+	}
+
+	build := func(fsys fs.FS) []byte {
+		var buf bytes.Buffer
+		require.NoError(t, bundler.New(".", fsys).Build(&buf))
+		return buf.Bytes()
+	}
+
+	first := build(newFS(time.Date(2024, 1, 1, 0, 0, 0, 0, time.UTC), 0o600))
+	for range 10 {
+		got := build(newFS(time.Now(), 0o755))
+		require.Equal(t, first, got)
+	}
 }

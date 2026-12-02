@@ -9,11 +9,17 @@ import (
 	"log"
 	"path/filepath"
 	"strings"
+	"time"
 )
 
 type copyJob struct {
 	from string
 	to   string
+}
+
+type bundleFile struct {
+	src string
+	dst string // path relative to the bundle root
 }
 
 // FileFilter is a function that determines whether a given file path
@@ -31,8 +37,9 @@ type Bundler struct {
 	filters         []FileFilter
 	plainTransforms []PlainTransform
 
-	jobs  []copyJob
-	files map[string]string // map of source file paths to their relative destination paths in the bundle
+	jobs []copyJob
+	// files keeps the walk order, so the archive lists files in the same order on every build
+	files []bundleFile
 }
 
 type Option func(*Bundler)
@@ -114,7 +121,7 @@ func (b *Bundler) Build(w io.Writer) error {
 
 // prepareFiles scans the root directory, applies filters, and prepares the list of files to be archived
 func (b *Bundler) prepareFiles() error {
-	b.files = make(map[string]string)
+	b.files = nil
 	for _, job := range b.jobs {
 		rootPath := filepath.Join(b.root, job.from)
 		var jobCount int
@@ -142,7 +149,10 @@ func (b *Bundler) prepareFiles() error {
 			if err != nil {
 				return err
 			}
-			b.files[path] = filepath.ToSlash(filepath.Join(job.to, relToJobFrom))
+			b.files = append(b.files, bundleFile{
+				src: path,
+				dst: filepath.ToSlash(filepath.Join(job.to, relToJobFrom)),
+			})
 			jobCount++
 			return nil
 		}
@@ -166,8 +176,8 @@ func (b *Bundler) archive(w io.Writer) error {
 	defer tw.Close()
 
 	var added int
-	for src, dst := range b.files {
-		err := b.addFileToTar(tw, src, b.prefix+dst)
+	for _, f := range b.files {
+		err := b.addFileToTar(tw, f.src, b.prefix+f.dst)
 		if err != nil {
 			return fmt.Errorf("add file to tar: %w", err)
 		}
@@ -179,16 +189,6 @@ func (b *Bundler) archive(w io.Writer) error {
 }
 
 func (b *Bundler) addFileToTar(tw *tar.Writer, src, dst string) error {
-	fi, err := fs.Stat(b.fsys, src)
-	if err != nil {
-		return err
-	}
-
-	header, err := tar.FileInfoHeader(fi, "")
-	if err != nil {
-		return err
-	}
-
 	data, err := fs.ReadFile(b.fsys, src)
 	if err != nil {
 		return fmt.Errorf("read file: %w", err)
@@ -198,8 +198,15 @@ func (b *Bundler) addFileToTar(tw *tar.Writer, src, dst string) error {
 		data = transform(src, data)
 	}
 
-	header.Name = dst
-	header.Size = int64(len(data))
+	// Mode, owner and time are not taken from the file system, so the same
+	// sources give the same archive regardless of when and where they were checked out.
+	header := &tar.Header{
+		Typeflag: tar.TypeReg,
+		Name:     dst,
+		Mode:     0o644,
+		Size:     int64(len(data)),
+		ModTime:  time.Unix(0, 0),
+	}
 	if err := tw.WriteHeader(header); err != nil {
 		return fmt.Errorf("write header: %w", err)
 	}
