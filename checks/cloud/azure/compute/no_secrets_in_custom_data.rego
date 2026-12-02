@@ -27,6 +27,8 @@ package builtin.azure.compute.azure0037
 
 import rego.v1
 
+import data.lib.cloud.secrets
+
 deny contains res if {
 	vms := array.concat(
 		object.get(input.azure.compute, "linuxvirtualmachines", []),
@@ -34,10 +36,9 @@ deny contains res if {
 	)
 
 	some vm in vms
-	scan_result := squealer.scan_string(vm.virtualmachine.customdata.value)
-	scan_result.transgressionFound
+	secret_type := secrets.scan(vm.virtualmachine.customdata.value)
 	res := result.new(
-		"Virtual machine includes secret(s) in custom data.",
+		sprintf("Virtual machine includes secret(s) in custom data: %s", [secret_type]),
 		vm.virtualmachine,
 	)
 }
