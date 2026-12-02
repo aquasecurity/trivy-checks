@@ -24,11 +24,12 @@ import rego.v1
 
 import data.lib.docker
 
-resolve_alias(values) := values[i + 1] if "as" == lower(values[i])
+# Stage names are case-insensitive: "FROM node AS Builder" can be used as "FROM builder".
+resolve_alias(values) := lower(values[i + 1]) if "as" == lower(values[i])
 
 all_aliases := [resolve_alias(from.Value) | some from in docker.from]
 
-is_alias(img) if img in all_aliases
+is_alias(img) if lower(img) in all_aliases
 
 # image_names returns the image in FROM statement.
 image_names := [from.Value[0] | some from in docker.from]

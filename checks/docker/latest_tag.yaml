@@ -4,6 +4,12 @@ dockerfile:
       FROM debian:9
       RUN apt-get update && apt-get -y install vim && apt-get clean
       USER foo
+    - |-
+      FROM debian:9 AS Builder
+      RUN apt-get update && apt-get -y install vim && apt-get clean
+
+      FROM builder
+      USER foo
   bad:
     - |-
       FROM debian:latest

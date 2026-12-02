@@ -164,6 +164,27 @@ test_multi_stage_base_alias_allowed if {
 	count(r) == 0
 }
 
+test_multi_stage_base_alias_with_different_case_allowed if {
+	r := deny with input as {"Stages": [
+		{"Name": "node:14.18.1-bullseye AS Dependencies", "Commands": [
+			{
+				"Cmd": "from",
+				"Value": ["node:14.18.1-bullseye", "AS", "Dependencies"],
+			},
+			{
+				"Cmd": "run",
+				"Value": ["apt-get update"],
+			},
+		]},
+		{"Name": "dependencies", "Commands": [{
+			"Cmd": "from",
+			"Value": ["dependencies"],
+		}]},
+	]}
+
+	count(r) == 0
+}
+
 test_multi_stage_denied if {
 	r := deny with input as {"Stages": [
 		{"Name": "node:14.18.1-bullseye as dependencies", "Commands": [
