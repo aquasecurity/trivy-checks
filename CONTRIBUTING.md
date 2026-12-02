@@ -138,6 +138,8 @@ care when negating them, because `not value.is_true(x)` succeeds for an unresolv
 brings the false positive back. Guard that case with `value.is_known`. `lib/cloud/metadata.rego`
 provides `metadata.obj_by_path` for pointing a finding at a nested attribute that may be absent.
 
+To look for secrets in a string, use `secrets.scan` from `lib/cloud/secrets.rego` instead of calling `squealer.scan_string` directly. It returns a short secret type for the message and handles squealer rules with an empty description.
+
 The `schemas` annotation validates your input references against the Trivy schema, which catches
 typos in property paths early. `related_resources` and `minimum_trivy_version` are optional. The
 example sets the latter because App Service support arrived in Trivy at the same time, see

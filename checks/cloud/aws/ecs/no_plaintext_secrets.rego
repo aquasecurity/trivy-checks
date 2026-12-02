@@ -31,18 +31,17 @@ package builtin.aws.ecs.aws0036
 
 import rego.v1
 
+import data.lib.cloud.secrets
+
 deny contains res if {
 	some container in input.aws.ecs.taskdefinitions[_].containerdefinitions
 	some env in container.environment
-	scan_result := scan_env_value(env)
-	scan_result.transgressionFound
+	secret_type := secrets.scan(get_value(env.value))
 	res := result.new(
-		sprintf("Environment variable %q contains a potential secret (%s)", [get_value(env.name), trim_prefix(scan_result.description, "Check for ")]),
+		sprintf("Environment variable %q contains a potential secret (%s)", [get_value(env.name), secret_type]),
 		container,
 	)
 }
-
-scan_env_value(env) := squealer.scan_string(get_value(env.value))
 
 deny contains res if {
 	some container in input.aws.ecs.taskdefinitions[_].containerdefinitions

@@ -30,13 +30,14 @@ package builtin.aws.ec2.aws0029
 
 import rego.v1
 
+import data.lib.cloud.secrets
+
 deny contains res if {
 	some instance in input.aws.ec2.instances
 	isManaged(instance)
-	scan_result := squealer.scan_string(instance.userdata.value)
-	scan_result.transgressionFound
+	secret_type := secrets.scan(instance.userdata.value)
 	res := result.new(
-		sprintf("Sensitive data found in instance user data: %s", [scan_result.description]),
+		sprintf("Sensitive data found in instance user data: %s", [secret_type]),
 		instance.userdata,
 	)
 }

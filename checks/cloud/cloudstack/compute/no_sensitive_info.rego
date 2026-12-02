@@ -27,10 +27,14 @@ package builtin.cloudstack.compute.cloudstack0001
 
 import rego.v1
 
+import data.lib.cloud.secrets
+
 deny contains res if {
 	some instance in input.cloudstack.compute.instances
 	isManaged(instance)
-	scan_result := squealer.scan_string(instance.userdata.value)
-	scan_result.transgressionFound
-	res := result.new("Instance user data contains secret(s).", instance.userdata)
+	secret_type := secrets.scan(instance.userdata.value)
+	res := result.new(
+		sprintf("Instance user data contains secret(s): %s", [secret_type]),
+		instance.userdata,
+	)
 }
