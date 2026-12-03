@@ -26,36 +26,19 @@ import rego.v1
 
 import data.lib.docker
 
-get_alias_from_copy contains output if {
-	copies := docker.stage_copies[stage]
+deny contains res if {
+	some stage, copies in docker.stage_copies
 
-	copy := copies[_]
-	flag := copy.Flags[_]
+	some from in stage.Commands
+	from.Cmd == "from"
+	alias := docker.stage_alias(from)
+
+	some copy in copies
+	some flag in copy.Flags
 	contains(flag, "--from=")
 	parts := split(flag, "=")
+	lower(parts[1]) == alias
 
-	is_alias_current_from_alias(stage.Name, parts[1])
-	args := parts[1]
-	output := {
-		"args": args,
-		"cmd": copy,
-	}
-}
-
-is_alias_current_from_alias(current_name, current_alias) := allow if {
-	current_name_lower := lower(current_name)
-	current_alias_lower := lower(current_alias)
-
-	#expecting stage name as "myimage:tag as dep"
-	[_, alias] := regex.split(`\s+as\s+`, current_name_lower)
-
-	alias == current_alias_lower
-
-	allow = true
-}
-
-deny contains res if {
-	output := get_alias_from_copy[_]
-	msg := sprintf("'COPY --from' should not mention current alias '%s' since it is impossible to copy from itself", [output.args])
-	res := result.new(msg, output.cmd)
+	msg := sprintf("'COPY --from' should not mention current alias '%s' since it is impossible to copy from itself", [parts[1]])
+	res := result.new(msg, copy)
 }
