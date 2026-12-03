@@ -1,15 +1,9 @@
 dockerfile:
   good:
     - |-
-      FROM alpine:3.5
-      RUN zypper install bash && zypper clean
-      RUN pip install --no-cache-dir -r /usr/src/app/requirements.txt
-      USER mike
-      CMD python /usr/src/app/app.py
+      FROM opensuse/leap:16.0
+      RUN zypper -n install jq && zypper clean
   bad:
     - |-
-      FROM alpine:3.5
-      RUN zypper install bash
-      RUN pip install --no-cache-dir -r /usr/src/app/requirements.txt
-      USER mike
-      CMD python /usr/src/app/app.py
+      FROM opensuse/leap:16.0
+      RUN zypper -n install jq

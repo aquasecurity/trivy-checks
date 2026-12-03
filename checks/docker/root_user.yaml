@@ -1,23 +1,45 @@
 dockerfile:
   good:
     - |-
-      FROM debian:9
-      RUN apt-get update && apt-get -y install vim && apt-get clean
-      USER foo
+      FROM node:22-bookworm-slim
+      WORKDIR /app
+      COPY app.js ./
+      USER node
+      CMD ["node", "app.js"]
     - |-
-      FROM debian:9 AS base
-      USER foo
+      FROM node:22-bookworm-slim AS base
+      USER node
 
       FROM base
-      RUN echo hello
+      RUN node --version
+    - |-
+      FROM jenkins/jenkins:2.580.3-lts-jdk21
+      USER root
+      RUN apt-get update \
+          && apt-get install -y --no-install-recommends jq \
+          && rm -rf /var/lib/apt/lists/*
+      USER jenkins
   bad:
     - |-
-      FROM debian:9
-      RUN apt-get update && apt-get -y install vim && apt-get clean
+      FROM node:22-bookworm-slim
+      WORKDIR /app
+      COPY app.js ./
+      CMD ["node", "app.js"]
     - |-
-      FROM golang:1.22 AS build
-      USER foo
-      RUN go build -o /app .
+      FROM golang:1.24 AS build
+      RUN useradd --create-home builder
+      WORKDIR /home/builder
+      COPY --chown=builder:builder . .
+      USER builder
+      ENV GOPATH=/home/builder/go
+      RUN CGO_ENABLED=0 go build -o /home/builder/app .
 
-      FROM debian:9
-      COPY --from=build /app /app
+      FROM debian:12-slim
+      COPY --from=build /home/builder/app /usr/local/bin/app
+      ENTRYPOINT ["/usr/local/bin/app"]
+    - |-
+      FROM jenkins/jenkins:2.580.3-lts-jdk21
+      USER root
+      RUN apt-get update \
+          && apt-get install -y --no-install-recommends jq \
+          && rm -rf /var/lib/apt/lists/*

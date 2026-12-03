@@ -1,0 +1,13 @@
+dockerfile:
+  good:
+    - |-
+      FROM python:3.13-slim
+      COPY process.py /app/process.py
+      WORKDIR /tmp
+      CMD ["python", "/app/process.py"]
+  bad:
+    - |-
+      FROM python:3.13-slim
+      COPY process.py /app/process.py
+      WORKDIR /dev/shm
+      CMD ["python", "/app/process.py"]

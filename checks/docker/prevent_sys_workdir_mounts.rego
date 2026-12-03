@@ -19,6 +19,7 @@
 #   input:
 #     selector:
 #     - type: dockerfile
+#   examples: checks/docker/prevent_sys_workdir_mounts.yaml
 package builtin.dockerfile.DS030
 
 import rego.v1

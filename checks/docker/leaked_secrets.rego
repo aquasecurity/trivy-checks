@@ -18,6 +18,7 @@
 #   input:
 #     selector:
 #     - type: dockerfile
+#   examples: checks/docker/leaked_secrets.yaml
 package builtin.dockerfile.DS031
 
 import rego.v1

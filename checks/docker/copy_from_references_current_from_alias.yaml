@@ -1,17 +1,21 @@
 dockerfile:
   good:
     - |-
-      FROM golang:1.7.3 as dep
-      COPY  /binary /
+      FROM golang:1.24 AS build
+      WORKDIR /src
+      COPY . .
+      RUN CGO_ENABLED=0 go build -o /app .
 
-      FROM alpine:3.13
-      USER mike
-      ENTRYPOINT [ "/opt/app/run.sh --port 8080" ]
+      FROM alpine:3.22
+      COPY --from=build /app /usr/local/bin/app
+      ENTRYPOINT ["/usr/local/bin/app"]
   bad:
     - |-
-      FROM golang:1.7.3 as dep
-      COPY --from=dep /binary /
+      FROM golang:1.24 AS build
+      WORKDIR /src
+      COPY . .
+      RUN CGO_ENABLED=0 go build -o /app .
+      COPY --from=build /app /usr/local/bin/app
 
-      FROM alpine:3.13
-      USER mike
-      ENTRYPOINT [ "/opt/app/run.sh --port 8080" ]
+      FROM alpine:3.22
+      ENTRYPOINT ["/usr/local/bin/app"]

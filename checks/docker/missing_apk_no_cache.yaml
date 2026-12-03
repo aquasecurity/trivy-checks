@@ -1,0 +1,9 @@
+dockerfile:
+  good:
+    - |-
+      FROM alpine:3.22
+      RUN apk add --no-cache curl
+  bad:
+    - |-
+      FROM alpine:3.22
+      RUN apk add curl
