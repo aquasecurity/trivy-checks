@@ -121,11 +121,7 @@ test_no_alias_allowed if {
 		{"Name": "debian:jesse2", "Commands": [
 			{
 				"Cmd": "from",
-				"Value": [
-					"debian:jesse2",
-					"as",
-					"build",
-				],
+				"Value": ["debian:jesse2"],
 			},
 			{
 				"Cmd": "run",
@@ -137,52 +133,36 @@ test_no_alias_allowed if {
 	count(r) == 0
 }
 
-test_extra_spaces_denied if {
+test_alias_in_different_case_denied if {
 	r := deny with input as {"Stages": [
-		{"Name": "baseImage", "Commands": [
-			{
-				"Cmd": "from",
-				"Value": ["baseImage"],
-				"StartLine": 1,
-			},
-			{
-				"Cmd": "run",
-				"Value": ["Test"],
-				"StartLine": 2,
-			},
-		]},
-		{"Name": "debian:jesse2 as build", "Commands": [
-			{
-				"Cmd": "from",
-				"Value": [
-					"debian:jesse2",
-					"as",
-					"build",
-				],
-				"StartLine": 3,
-			},
-			{
-				"Cmd": "run",
-				"Value": ["stuff"],
-				"StartLine": 4,
-			},
-		]},
-		{"Name": "debian:jesse1 as    build", "Commands": [
-			{
-				"Cmd": "from",
-				"Value": [
-					"debian:jesse1",
-					"as",
-					"build",
-				],
-				"StartLine": 5,
-			},
-			{
-				"Cmd": "run",
-				"Value": ["more_stuff"],
-				"StartLine": 6,
-			},
-		]},
+		{"Name": "debian:jesse2 AS Build", "Commands": [{
+			"Cmd": "from",
+			"Value": ["debian:jesse2", "AS", "Build"],
+			"StartLine": 1,
+		}]},
+		{"Name": "debian:jesse1 as build", "Commands": [{
+			"Cmd": "from",
+			"Value": ["debian:jesse1", "as", "build"],
+			"StartLine": 3,
+		}]},
+	]}
+
+	count(r) == 1
+	r[_].msg == "Duplicate aliases 'build' are found in different FROMs"
+}
+
+test_same_from_lines_denied if {
+	r := deny with input as {"Stages": [
+		{"Name": "debian:jesse2 as build", "Commands": [{
+			"Cmd": "from",
+			"Value": ["debian:jesse2", "as", "build"],
+			"StartLine": 1,
+		}]},
+		{"Name": "debian:jesse2 as build", "Commands": [{
+			"Cmd": "from",
+			"Value": ["debian:jesse2", "as", "build"],
+			"StartLine": 3,
+		}]},
 	]}
 
 	count(r) == 1
@@ -207,7 +187,7 @@ test_basic_allowed if {
 				"Value": [
 					"debian:jesse2",
 					"as",
-					"build",
+					"build2",
 				],
 			},
 			{
@@ -221,7 +201,7 @@ test_basic_allowed if {
 				"Value": [
 					"debian:jesse1",
 					"as",
-					"build",
+					"build1",
 				],
 			},
 			{
