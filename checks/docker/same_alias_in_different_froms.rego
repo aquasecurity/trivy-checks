@@ -27,7 +27,6 @@ import rego.v1
 get_duplicate_alias contains output if {
 	output1 := get_aliased_name[_]
 	output2 := get_aliased_name[_]
-	output1.arg != output2.arg
 
 	[_, alias1] := regex.split(`\s+as\s+`, output1.arg)
 	[_, alias2] := regex.split(`\s+as\s+`, output2.arg)
