@@ -29,31 +29,31 @@ import rego.v1
 # stages it is built from and use the nearest one with a USER command.
 final_stage := count(input.Stages) - 1
 
-stage_from(i) := [lower(v) | some v in input.Stages[i].Commands[c].Value] if {
-	some c
-	input.Stages[i].Commands[c].Cmd == "from"
+stage_from(stage) := [lower(v) | some v in cmd.Value] if {
+	some cmd in stage.Commands
+	cmd.Cmd == "from"
 }
 
-stage_alias(i) := stage_from(i)[2] if stage_from(i)[1] == "as"
+stage_alias(stage) := stage_from(stage)[2] if stage_from(stage)[1] == "as"
 
-stage_base(i) := stage_from(i)[0]
+stage_base(stage) := stage_from(stage)[0]
+
+stage_users(stage) := [cmd | some cmd in stage.Commands; cmd.Cmd == "user"]
 
 parent_stage[i] := {j |
-	some j, _ in input.Stages
+	some j, earlier in input.Stages
 	j < i
-	stage_alias(j) == stage_base(i)
+	stage_alias(earlier) == stage_base(stage)
 } if {
-	some i, _ in input.Stages
+	some i, stage in input.Stages
 }
-
-stage_users(i) := [user | some user in input.Stages[i].Commands; user.Cmd == "user"]
 
 user_stage := max({i |
 	some i in graph.reachable(parent_stage, {final_stage})
-	count(stage_users(i)) > 0
+	count(stage_users(input.Stages[i])) > 0
 })
 
-final_users := stage_users(user_stage)
+final_users := stage_users(input.Stages[user_stage])
 
 # get_user returns all the usernames from
 # the USER commands that apply to the final stage.

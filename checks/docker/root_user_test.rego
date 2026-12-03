@@ -232,7 +232,7 @@ test_multi_stage_build_denied_if_last_stage_does_not_specify_user if {
 			"Name": "alpine:3.13",
 			"Commands": [{
 				"Cmd": "user",
-				"Value": ["root"],
+				"Value": ["user1"],
 				"StartLine": 1,
 				"Stage": 1,
 			}],
@@ -245,47 +245,6 @@ test_multi_stage_build_denied_if_last_stage_does_not_specify_user if {
 				"StartLine": 2,
 				"Stage": 2,
 			}],
-		},
-	]}
-
-	count(r) == 1
-}
-
-test_multi_stage_build_denied_if_only_earlier_stage_uses_non_root if {
-	r := deny with input as {"Stages": [
-		{
-			"Name": "golang:1.22 AS build",
-			"Commands": [
-				{
-					"Cmd": "from",
-					"Value": ["golang:1.22", "AS", "build"],
-					"StartLine": 1,
-					"Stage": 0,
-				},
-				{
-					"Cmd": "user",
-					"Value": ["user1"],
-					"StartLine": 2,
-					"Stage": 0,
-				},
-			],
-		},
-		{
-			"Name": "alpine:3.14",
-			"Commands": [
-				{
-					"Cmd": "from",
-					"Value": ["alpine:3.14"],
-					"StartLine": 3,
-					"Stage": 1,
-				},
-				{
-					"Cmd": "copy",
-					"Value": ["--from=build", "/app", "/app"],
-					"StartLine": 4,
-					"Stage": 1,
-				},
-			],
 		},
 	]}
 
@@ -385,6 +344,66 @@ test_multi_stage_build_denied_if_last_stage_inherits_root if {
 				"Cmd": "from",
 				"Value": ["base"],
 				"StartLine": 5,
+				"Stage": 2,
+			}],
+		},
+	]}
+
+	count(r) == 1
+	startswith(r[_].msg, "Last USER command in Dockerfile should not be 'root'")
+}
+
+test_multi_stage_build_with_global_arg_denied_if_last_stage_inherits_root if {
+	r := deny with input as {"Stages": [
+		{
+			"Name": "",
+			"Commands": [{
+				"Cmd": "arg",
+				"Value": ["ALPINE_VERSION=3.14"],
+				"StartLine": 1,
+				"Stage": 0,
+			}],
+		},
+		{
+			"Name": "alpine:${ALPINE_VERSION} AS base",
+			"Commands": [
+				{
+					"Cmd": "from",
+					"Value": ["alpine:${ALPINE_VERSION}", "AS", "base"],
+					"StartLine": 2,
+					"Stage": 0,
+				},
+				{
+					"Cmd": "user",
+					"Value": ["root"],
+					"StartLine": 3,
+					"Stage": 0,
+				},
+			],
+		},
+		{
+			"Name": "golang:1.22 AS build",
+			"Commands": [
+				{
+					"Cmd": "from",
+					"Value": ["golang:1.22", "AS", "build"],
+					"StartLine": 4,
+					"Stage": 1,
+				},
+				{
+					"Cmd": "user",
+					"Value": ["user1"],
+					"StartLine": 5,
+					"Stage": 1,
+				},
+			],
+		},
+		{
+			"Name": "base",
+			"Commands": [{
+				"Cmd": "from",
+				"Value": ["base"],
+				"StartLine": 6,
 				"Stage": 2,
 			}],
 		},
