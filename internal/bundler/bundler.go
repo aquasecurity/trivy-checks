@@ -145,6 +145,11 @@ func (b *Bundler) prepareFiles() error {
 				}
 			}
 
+			// A symlink would be stored as the contents of its target, which may lie outside the repository.
+			if !info.Type().IsRegular() {
+				return fmt.Errorf("%s is not a regular file", path)
+			}
+
 			relToJobFrom, err := filepath.Rel(rootPath, path)
 			if err != nil {
 				return err
