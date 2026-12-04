@@ -431,3 +431,50 @@ test_deny_missing_tag_arg if {
 	count(r) == 1
 	r[_].msg == "Specify a tag in the 'FROM' statement for image 'alpine'"
 }
+
+digest := "sha256:4bcff63911fcb4448bd4fdacec207030997caf25e9bea4045fa6c8c44de311d1"
+
+test_allow_digest if {
+	every ref in [
+		sprintf("alpine@%s", [digest]),
+		sprintf("alpine:latest@%s", [digest]),
+		sprintf("alpine:3.22@%s", [digest]),
+		sprintf("localhost:5000/alpine@%s", [digest]),
+	] {
+		r := deny with input as {"Stages": [{"Name": ref, "Commands": [{
+			"Cmd": "from",
+			"Value": [ref],
+		}]}]}
+		count(r) == 0
+	}
+}
+
+test_allow_digest_arg_with_default_value if {
+	r := deny with input as {"Stages": [
+		{"Name": "", "Commands": [{
+			"Cmd": "arg",
+			"Value": [sprintf("DIGEST=%s", [digest])],
+		}]},
+		{"Name": "alpine@${DIGEST}", "Commands": [{
+			"Cmd": "from",
+			"Value": ["alpine@${DIGEST}"],
+		}]},
+	]}
+
+	count(r) == 0
+}
+
+test_allow_digest_arg_without_default_value if {
+	r := deny with input as {"Stages": [
+		{"Name": "", "Commands": [{
+			"Cmd": "arg",
+			"Value": ["DIGEST"],
+		}]},
+		{"Name": "alpine@${DIGEST}", "Commands": [{
+			"Cmd": "from",
+			"Value": ["alpine@${DIGEST}"],
+		}]},
+	]}
+
+	count(r) == 0
+}
