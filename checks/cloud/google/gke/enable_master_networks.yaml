@@ -13,9 +13,66 @@ terraform:
           }
         }
       }
+    - |-
+      resource "google_container_cluster" "good_example" {
+        name     = "my-gke-cluster"
+        location = "us-central1"
+        control_plane_endpoints_config {
+          dns_endpoint_config {
+            allow_external_traffic = true
+          }
+          ip_endpoints_config {
+            enabled = false
+          }
+        }
+      }
+    - |-
+      resource "google_container_cluster" "good_example" {
+        name     = "my-gke-cluster"
+        location = "us-central1"
+        master_authorized_networks_config {
+          cidr_blocks {
+            cidr_block   = "10.10.128.0/24"
+            display_name = "internal"
+          }
+        }
+        control_plane_endpoints_config {
+          dns_endpoint_config {
+            allow_external_traffic = true
+          }
+        }
+      }
   bad:
     - |-
       resource "google_container_cluster" "bad_example" {
         name     = "my-gke-cluster"
         location = "us-central1"
+      }
+    - |-
+      resource "google_container_cluster" "bad_example" {
+        name     = "my-gke-cluster"
+        location = "us-central1"
+        control_plane_endpoints_config {
+          ip_endpoints_config {
+            enabled = true
+          }
+        }
+      }
+    - |-
+      resource "google_container_cluster" "bad_example" {
+        name     = "my-gke-cluster"
+        location = "us-central1"
+        control_plane_endpoints_config {
+          dns_endpoint_config {
+            allow_external_traffic = true
+          }
+        }
+      }
+    - |-
+      resource "google_container_cluster" "bad_example" {
+        name     = "my-gke-cluster"
+        location = "us-central1"
+        control_plane_endpoints_config {
+          ip_endpoints_config {}
+        }
       }
