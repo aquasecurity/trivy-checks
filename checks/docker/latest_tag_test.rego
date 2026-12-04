@@ -478,3 +478,49 @@ test_allow_digest_arg_without_default_value if {
 
 	count(r) == 0
 }
+
+test_deny_default_image_in_modifier if {
+	r := deny with input as {"Stages": [
+		{"Name": "", "Commands": [{
+			"Cmd": "arg",
+			"Value": ["IMAGE"],
+		}]},
+		{"Name": "${IMAGE:-alpine}", "Commands": [{
+			"Cmd": "from",
+			"Value": ["${IMAGE:-alpine}"],
+		}]},
+	]}
+
+	count(r) == 1
+	r[_].msg == "Specify a tag in the 'FROM' statement for image 'alpine'"
+}
+
+test_allow_arg_value_over_modifier_default if {
+	r := deny with input as {"Stages": [
+		{"Name": "", "Commands": [{
+			"Cmd": "arg",
+			"Value": ["IMAGE=alpine:3.22"],
+		}]},
+		{"Name": "${IMAGE:-alpine}", "Commands": [{
+			"Cmd": "from",
+			"Value": ["${IMAGE:-alpine}"],
+		}]},
+	]}
+
+	count(r) == 0
+}
+
+test_allow_pattern_modifier if {
+	r := deny with input as {"Stages": [
+		{"Name": "", "Commands": [{
+			"Cmd": "arg",
+			"Value": ["IMAGE=alpine"],
+		}]},
+		{"Name": "${IMAGE%%:*}", "Commands": [{
+			"Cmd": "from",
+			"Value": ["${IMAGE%%:*}"],
+		}]},
+	]}
+
+	count(r) == 0
+}

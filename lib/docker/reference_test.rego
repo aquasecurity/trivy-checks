@@ -56,4 +56,55 @@ test_parse_from_unresolved if {
 	not reference.parse_from(inp.Stages[1].Commands[0]) with input as inp
 }
 
+test_parse_from_modifiers if {
+	cases := [
+		[[], "${IMAGE:-alpine}", {"name": "alpine"}],
+		[[["IMAGE"]], "${IMAGE-alpine}", {"name": "alpine"}],
+		[[["IMAGE="]], "${IMAGE:-alpine}", {"name": "alpine"}],
+		[[["IMAGE="]], "${IMAGE-alpine}:3.22", {"name": "", "tag": "3.22"}],
+		[[["IMAGE=debian:12"]], "${IMAGE:-alpine}", {"name": "debian", "tag": "12"}],
+		[[["TAG=1"]], "alpine${TAG:+:3.22}", {"name": "alpine", "tag": "3.22"}],
+		[[["TAG="]], "alpine${TAG:+:3.22}", {"name": "alpine"}],
+		[[["TAG="]], "alpine${TAG+:3.22}", {"name": "alpine", "tag": "3.22"}],
+		[[["TAG"]], "alpine${TAG+:3.22}", {"name": "alpine"}],
+	]
+	every c in cases {
+		parse_from_with_args(c[0], c[1]) == c[2]
+	}
+}
+
+test_parse_from_unsupported_modifiers if {
+	every ref in [
+		"${IMAGE#*/}",
+		"${IMAGE%%:*}",
+		"${IMAGE/debian/alpine}",
+		"${IMAGE:?not set}",
+	] {
+		not parse_from_with_args([["IMAGE=debian:12"]], ref)
+	}
+	not parse_from_with_args([], "${IMAGE:-$DEFAULT_IMAGE}")
+}
+
+test_parse_from_args if {
+	cases := [
+		[[["IMAGE=debian"], ["IMAGE=alpine"]], "${IMAGE}", {"name": "alpine"}],
+		[[["IMAGE=alpine"], ["IMAGE"]], "${IMAGE}", {"name": "alpine"}],
+		[[["REPO=library", "IMAGE=alpine"]], "$REPO/$IMAGE", {"name": "library/alpine"}],
+		[[["A=library", "AB=alpine"]], "$A/$AB", {"name": "library/alpine"}],
+		[[["TAG=a=b"]], "alpine:$TAG", {"name": "alpine", "tag": "a=b"}],
+	]
+	every c in cases {
+		parse_from_with_args(c[0], c[1]) == c[2]
+	}
+}
+
+# parse_from_with_args parses ref after global ARG instructions with the given values.
+parse_from_with_args(args, ref) := parsed if {
+	inp := {"Stages": [
+		{"Name": "", "Commands": [{"Cmd": "arg", "Value": v} | some v in args]},
+		stage(ref),
+	]}
+	parsed := reference.parse_from(inp.Stages[1].Commands[0]) with input as inp
+}
+
 stage(ref) := {"Name": ref, "Commands": [{"Cmd": "from", "Value": [ref]}]}
