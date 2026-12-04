@@ -19,6 +19,7 @@
 #   input:
 #     selector:
 #     - type: dockerfile
+#   examples: checks/docker/missing_apk_no_cache.yaml
 package builtin.dockerfile.DS025
 
 import rego.v1

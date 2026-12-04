@@ -19,6 +19,7 @@
 #   input:
 #     selector:
 #     - type: dockerfile
+#   examples: checks/docker/apt_get_missing_no_install_recommends.yaml
 package builtin.dockerfile.DS029
 
 import rego.v1

@@ -19,6 +19,7 @@
 #   input:
 #     selector:
 #     - type: dockerfile
+#   examples: checks/docker/missing_microdnf_clean_all.yaml
 package builtin.dockerfile.DS027
 
 import rego.v1

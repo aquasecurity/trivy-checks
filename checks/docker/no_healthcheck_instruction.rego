@@ -19,6 +19,7 @@
 #   input:
 #     selector:
 #     - type: dockerfile
+#   examples: checks/docker/no_healthcheck_instruction.yaml
 package builtin.dockerfile.DS026
 
 import rego.v1

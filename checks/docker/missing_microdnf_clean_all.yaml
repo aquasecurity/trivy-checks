@@ -1,0 +1,9 @@
+dockerfile:
+  good:
+    - |-
+      FROM registry.access.redhat.com/ubi9/ubi-minimal:9.6
+      RUN microdnf install -y jq && microdnf clean all
+  bad:
+    - |-
+      FROM registry.access.redhat.com/ubi9/ubi-minimal:9.6
+      RUN microdnf install -y jq

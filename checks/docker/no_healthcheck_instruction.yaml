@@ -1,0 +1,10 @@
+dockerfile:
+  good:
+    - |-
+      FROM nginx:1.28-alpine
+      COPY index.html /usr/share/nginx/html/index.html
+      HEALTHCHECK CMD wget -q -O /dev/null http://127.0.0.1/ || exit 1
+  bad:
+    - |-
+      FROM nginx:1.28-alpine
+      COPY index.html /usr/share/nginx/html/index.html
