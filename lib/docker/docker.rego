@@ -52,6 +52,33 @@ stage_instructions(typ) := {stage: instructions |
 	]
 }
 
+# stage_alias returns the stage name set by "FROM <image> AS <name>" in lower case,
+# because Docker matches stage names case-insensitively.
+stage_alias(instruction) := lower(instruction.Value[2]) if {
+	count(instruction.Value) == 3
+	lower(instruction.Value[1]) == "as"
+}
+
+# final_stage_chain is the set of indexes of the final stage and every stage
+# it is built from through FROM <alias>. The image keeps the layers, ENV and
+# history of all these stages.
+final_stage_chain := graph.reachable(_parent_stage, {count(input.Stages) - 1})
+
+_parent_stage[i] := {j |
+	some j, earlier in input.Stages
+	j < i
+	stage_alias(_stage_from(earlier)) == _stage_base(stage)
+} if {
+	some i, stage in input.Stages
+}
+
+_stage_from(stage) := cmd if {
+	some cmd in stage.Commands
+	cmd.Cmd == "from"
+}
+
+_stage_base(stage) := lower(_stage_from(stage).Value[0])
+
 split_cmd(s) := sh.parse_commands(s)
 
 command_indexes(cmds, cmds_to_check, package_manager) := cmd_indexes if {

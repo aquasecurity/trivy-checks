@@ -23,13 +23,18 @@ package builtin.dockerfile.DS031
 import rego.v1
 
 import data.ds031
+import data.lib.docker
 import data.lib.path
 
-final_stage := last(input.Stages)
+# The image keeps ENV and the RUN history of the final stage and of every stage it is built from.
+image_commands contains instruction if {
+	some i in docker.final_stage_chain
+	some instruction in input.Stages[i].Commands
+}
 
 # check if env or arg contains secret env
 deny contains res if {
-	some instruction in final_stage.Commands
+	some instruction in image_commands
 	is_arg_or_env(instruction.Cmd)
 	some [name, _] in retrive_name_and_default(instruction)
 	is_secret(name)
@@ -41,7 +46,7 @@ deny contains res if {
 
 # check if env or arg contains secret file env
 deny contains res if {
-	some instruction in final_stage.Commands
+	some instruction in image_commands
 	is_arg_or_env(instruction.Cmd)
 	some [name, def] in retrive_name_and_default(instruction)
 	def != ""
@@ -57,7 +62,7 @@ is_secret_file_env(name) if name in secret_file_envs
 
 # check if a secret file is copied
 deny contains res if {
-	some instruction in final_stage.Commands
+	some instruction in image_commands
 	instruction.Cmd == "copy"
 	count(instruction.Value) == 2
 	env := trim_prefix(instruction.Value[1], "$")
@@ -173,14 +178,14 @@ last(array) := array[count(array) - 1]
 # COPY /src /app
 # ENV GOOGLE_APPLICATION_CREDENTIALS="./app/google-storage-service.json"
 is_secret_file_copied(p) if {
-	some instruction in final_stage.Commands
+	some instruction in image_commands
 	instruction.Cmd == "copy"
 	dst := last(instruction.Value)
 	path.is_sub_path(p, dst)
 }
 
 deny contains res if {
-	some instruction in final_stage.Commands
+	some instruction in image_commands
 	instruction.Cmd == "run"
 	not has_secret_mount_arg(instruction)
 	use_command_to_setup_credentials(instruction)
