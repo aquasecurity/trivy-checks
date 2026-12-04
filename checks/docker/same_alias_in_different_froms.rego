@@ -24,36 +24,16 @@ package builtin.dockerfile.DS012
 
 import rego.v1
 
-get_duplicate_alias contains output if {
-	output1 := get_aliased_name[_]
-	output2 := get_aliased_name[_]
-
-	[_, alias1] := regex.split(`\s+as\s+`, output1.arg)
-	[_, alias2] := regex.split(`\s+as\s+`, output2.arg)
-	alias1 == alias2
-	output1.cmd.StartLine < output2.cmd.StartLine # avoid duplicates
-	output := {
-		"alias": alias1,
-		"cmd": output1.cmd,
-	}
-}
-
-get_aliased_name contains output if {
-	stage := input.Stages[_]
-	name := stage.Name
-
-	cmd := stage.Commands[0]
-
-	arg = lower(name)
-	contains(arg, " as ")
-	output := {
-		"arg": arg,
-		"cmd": cmd,
-	}
-}
+import data.lib.docker
 
 deny contains res if {
-	output := get_duplicate_alias[_]
-	msg := sprintf("Duplicate aliases '%s' are found in different FROMs", [output.alias])
-	res := result.new(msg, output.cmd)
+	some i, first in docker.from
+	some j, later in docker.from
+	i < j
+
+	alias := docker.stage_alias(first)
+	alias == docker.stage_alias(later)
+
+	msg := sprintf("Duplicate aliases '%s' are found in different FROMs", [alias])
+	res := result.new(msg, first)
 }
