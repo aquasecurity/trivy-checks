@@ -170,10 +170,7 @@ func (b *Bundler) prepareFiles() error {
 // archive writes all prepared files into a compressed tar.gz archive
 func (b *Bundler) archive(w io.Writer) error {
 	gw := gzip.NewWriter(w)
-	defer gw.Close()
-
 	tw := tar.NewWriter(gw)
-	defer tw.Close()
 
 	var added int
 	for _, f := range b.files {
@@ -182,6 +179,13 @@ func (b *Bundler) archive(w io.Writer) error {
 			return fmt.Errorf("add file to tar: %w", err)
 		}
 		added++
+	}
+
+	if err := tw.Close(); err != nil {
+		return fmt.Errorf("close tar: %w", err)
+	}
+	if err := gw.Close(); err != nil {
+		return fmt.Errorf("close gzip: %w", err)
 	}
 
 	log.Printf("Added %d files to archive", added)

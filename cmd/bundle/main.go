@@ -28,10 +28,14 @@ func buildBundle(root, outFile string) error {
 	if err != nil {
 		return fmt.Errorf("create archive file: %w", err)
 	}
-	defer f.Close()
 
 	if err := b.Build(f); err != nil {
+		_ = f.Close()
 		return fmt.Errorf("build bundle: %w", err)
+	}
+
+	if err := f.Close(); err != nil {
+		return fmt.Errorf("close archive file: %w", err)
 	}
 	return nil
 }
