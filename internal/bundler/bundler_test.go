@@ -6,6 +6,8 @@ import (
 	"compress/gzip"
 	"io"
 	"io/fs"
+	"os"
+	"path/filepath"
 	"testing"
 	"testing/fstest"
 	"time"
@@ -111,6 +113,46 @@ func bundleFileNames() []string {
 		"pkg/compliance/a.yaml",
 		"pkg/compliance/b.yaml",
 	}
+}
+
+// MapFS has no owner, so headers are checked on a real directory.
+func TestBundlerBuildNormalizesHeaders(t *testing.T) {
+	root := t.TempDir()
+	modTime := time.Date(2024, 1, 1, 12, 0, 0, 0, time.UTC)
+	for _, name := range bundleFileNames() {
+		path := filepath.Join(root, filepath.FromSlash(name))
+		require.NoError(t, os.MkdirAll(filepath.Dir(path), 0o755))
+		require.NoError(t, os.WriteFile(path, []byte(name), 0o600))
+		require.NoError(t, os.Chmod(path, 0o755))
+		require.NoError(t, os.Chtimes(path, modTime, modTime))
+	}
+
+	var buf bytes.Buffer
+	require.NoError(t, bundler.New(".", os.DirFS(root)).Build(&buf))
+
+	gr, err := gzip.NewReader(&buf)
+	require.NoError(t, err)
+	defer gr.Close()
+
+	tr := tar.NewReader(gr)
+	var count int
+	for {
+		hdr, err := tr.Next()
+		if err == io.EOF {
+			break
+		}
+		require.NoError(t, err)
+		count++
+
+		assert.EqualValues(t, tar.TypeReg, hdr.Typeflag, hdr.Name)
+		assert.Equal(t, int64(0o644), hdr.Mode, hdr.Name)
+		assert.True(t, hdr.ModTime.Equal(time.Unix(0, 0)), "%s: mtime %s", hdr.Name, hdr.ModTime)
+		assert.Zero(t, hdr.Uid, hdr.Name)
+		assert.Zero(t, hdr.Gid, hdr.Name)
+		assert.Empty(t, hdr.Uname, hdr.Name)
+		assert.Empty(t, hdr.Gname, hdr.Name)
+	}
+	assert.Len(t, bundleFileNames(), count)
 }
 
 func TestBundlerBuildSymlinks(t *testing.T) {
