@@ -27,19 +27,21 @@ import rego.v1
 import data.lib.kubernetes
 import data.lib.utils
 
-mountServiceAccountToken(spec) if {
-	utils.has_key(spec, "automountServiceAccountToken")
-	spec.automountServiceAccountToken == true
+mountServiceAccountToken(pod) if {
+	utils.has_key(pod.spec, "automountServiceAccountToken")
+	pod.spec.automountServiceAccountToken == true
 }
 
 # if there is no automountServiceAccountToken spec, check on volumeMount in containers. Service Account token is mounted on /var/run/secrets/kubernetes.io/serviceaccount
-mountServiceAccountToken(spec) if {
-	not utils.has_key(spec, "automountServiceAccountToken")
-	"/var/run/secrets/kubernetes.io/serviceaccount" == kubernetes.containers[_].volumeMounts[_].mountPath
+mountServiceAccountToken(pod) if {
+	not utils.has_key(pod.spec, "automountServiceAccountToken")
+	some container in kubernetes.pod_containers(pod)
+	"/var/run/secrets/kubernetes.io/serviceaccount" == container.volumeMounts[_].mountPath
 }
 
 deny contains res if {
-	mountServiceAccountToken(input.spec)
+	some pod in kubernetes.pods
+	mountServiceAccountToken(pod)
 	msg := kubernetes.format(sprintf("Container of %s '%s' should set 'spec.automountServiceAccountToken' to false", [kubernetes.kind, kubernetes.name]))
-	res := result.new(msg, input.spec)
+	res := result.new(msg, pod.spec)
 }
