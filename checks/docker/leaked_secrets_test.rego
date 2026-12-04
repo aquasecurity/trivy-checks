@@ -153,9 +153,60 @@ test_allow_secret_key if {
 	}
 }
 
+test_deny_secret_env_in_parent_stage if {
+	inp := {"Stages": [
+		stage(["alpine:3.22", "AS", "base"], [instruction("env", ["GITHUB_TOKEN", "test", "="])]),
+		stage(["base"], [instruction("run", ["echo hello"])]),
+	]}
+	res := check.deny with input as inp
+	count(res) = 1
+}
+
+test_deny_secret_arg_in_grandparent_stage if {
+	inp := {"Stages": [
+		stage(["alpine:3.22", "AS", "base"], [instruction("arg", ["GITHUB_TOKEN"])]),
+		stage(["BASE", "AS", "build"], [instruction("run", ["echo hello"])]),
+		stage(["build"], [instruction("run", ["echo hello"])]),
+	]}
+	res := check.deny with input as inp
+	count(res) = 1
+}
+
+test_deny_secret_in_set_command_in_parent_stage if {
+	inp := {"Stages": [
+		stage(["amazon/aws-cli:latest", "AS", "base"], [instruction("run", ["aws configure set aws_access_key_id $AWS_ACCESS_KEY_ID"])]),
+		stage(["base"], [instruction("run", ["echo hello"])]),
+	]}
+	res := check.deny with input as inp
+	count(res) = 1
+}
+
+test_deny_secret_file_copied_in_parent_stage if {
+	inp := {"Stages": [
+		stage(["alpine:3.22", "AS", "base"], [instruction("copy", ["/src", "/app/"])]),
+		stage(["base"], [instruction("env", ["GOOGLE_APPLICATION_CREDENTIALS", "./app/google-storage-service.json", "="])]),
+	]}
+	res := check.deny with input as inp
+	count(res) = 1
+}
+
+test_allow_secret_in_stage_used_through_copy if {
+	inp := {"Stages": [
+		stage(["golang:1.22", "AS", "build"], [instruction("env", ["GITHUB_TOKEN", "test", "="])]),
+		stage(["alpine:3.22"], [instruction("copy", ["/app", "/app"])]),
+	]}
+	res := check.deny with input as inp
+	count(res) = 0
+}
+
 instruction(cmd, val) := {
 	"Cmd": cmd,
 	"Value": val,
+}
+
+stage(from, cmds) := {
+	"Name": concat(" ", from),
+	"Commands": array.concat([instruction("from", from)], cmds),
 }
 
 build_simple_input(cmd, val) := build_input([instruction(cmd, val)])

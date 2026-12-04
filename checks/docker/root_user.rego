@@ -26,28 +26,10 @@ import rego.v1
 
 import data.lib.docker
 
-# The final stage is the image that gets built. A stage that starts
-# FROM an earlier stage inherits its user, so walk back through the
-# stages it is built from and use the nearest one with a USER command.
-final_stage := count(input.Stages) - 1
-
-stage_from(stage) := cmd if {
-	some cmd in stage.Commands
-	cmd.Cmd == "from"
-}
-
-stage_base(stage) := lower(stage_from(stage).Value[0])
-
-parent_stage[i] := {j |
-	some j, earlier in input.Stages
-	j < i
-	docker.stage_alias(stage_from(earlier)) == stage_base(stage)
-} if {
-	some i, stage in input.Stages
-}
-
+# A stage that starts FROM an earlier stage inherits its user, so use
+# the nearest stage of the final chain that has a USER command.
 user_stage := max({i |
-	some i in graph.reachable(parent_stage, {final_stage})
+	some i in docker.final_stage_chain
 	count(docker.stage_user[input.Stages[i]]) > 0
 })
 
