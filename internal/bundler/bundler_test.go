@@ -27,6 +27,8 @@ func TestBundlerBuild(t *testing.T) {
 		"lib/test/libfile.rego":              &fstest.MapFile{Data: []byte("lib content")},
 		"commands/kubernetes/test.yaml":      &fstest.MapFile{Data: []byte("command")},
 		"commands/config/test.yaml":          &fstest.MapFile{Data: []byte("command")},
+		"commands/config/notes.txt":          &fstest.MapFile{Data: []byte("should be filtered out")},
+		"lib/cloud/data.json":                &fstest.MapFile{Data: []byte("should be filtered out")},
 		"pkg/compliance/test.yaml":           &fstest.MapFile{Data: []byte("compliance")},
 		"pkg/compliance/README.md":           &fstest.MapFile{Data: []byte("should be filtered out")},
 	}
@@ -81,6 +83,8 @@ func TestBundlerBuild(t *testing.T) {
 		"policies/kubernetes/policies/policy_test.rego",
 		"policies/cloud/policies/check.go",
 		"specs/compliance/README.MD",
+		"commands/config/notes.txt",
+		"policies/cloud/lib/data.json",
 	}
 	for _, f := range notExpectedFiles {
 		if foundFiles[f] {
