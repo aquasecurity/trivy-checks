@@ -252,3 +252,21 @@ test_denied_alias_reported_on_first_from if {
 	count(r) == 1
 	r[_].startline == 3
 }
+
+test_same_from_lines_denied if {
+	r := deny with input as {"Stages": [
+		{"Name": "debian:jesse2 as build", "Commands": [{
+			"Cmd": "from",
+			"Value": ["debian:jesse2", "as", "build"],
+			"StartLine": 1,
+		}]},
+		{"Name": "debian:jesse2 as build", "Commands": [{
+			"Cmd": "from",
+			"Value": ["debian:jesse2", "as", "build"],
+			"StartLine": 3,
+		}]},
+	]}
+
+	count(r) == 1
+	r[_].msg == "Duplicate aliases 'build' are found in different FROMs"
+}
