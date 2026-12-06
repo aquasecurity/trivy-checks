@@ -9,3 +9,7 @@ dockerfile:
       FROM alpine:3.13
       USER mike
       WORKDIR path/to/workdir
+    - |-
+      FROM alpine:3.13
+      ARG VERSION=1.0
+      WORKDIR build/${VERSION}
