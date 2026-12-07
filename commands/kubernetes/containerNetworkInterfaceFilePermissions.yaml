@@ -3,7 +3,7 @@
   key: containerNetworkInterfaceFilePermissions
   title: Container Network Interface file permissions
   nodeType: master
-  audit: stat -c %a /*/cni/*
+  audit: find /etc/cni/net.d -type f -exec stat -c %a {} \;
   platforms:
     - k8s
     - rke2
