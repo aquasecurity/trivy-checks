@@ -136,7 +136,31 @@ test_work_dir_starting_with_variable_or_drive_allowed if {
 			"Cmd": "workdir",
 			"Value": ["C:\\app"],
 		},
+		{
+			"Cmd": "workdir",
+			"Value": ["\"${APP_DIR}\""],
+		},
+		{
+			"Cmd": "workdir",
+			"Value": ["\"C:\\app\""],
+		},
 	]}]}
 
 	count(r) == 0
+}
+
+test_work_dir_with_non_letter_drive_denied if {
+	r := deny with input as {"Stages": [{"Name": "alpine:3.3", "Commands": [
+		{
+			"Cmd": "from",
+			"Value": ["alpine:3.3"],
+		},
+		{
+			"Cmd": "workdir",
+			"Value": ["_:\\app"],
+		},
+	]}]}
+
+	count(r) == 1
+	r[_].msg == "WORKDIR path '_:\\app' should be absolute"
 }
