@@ -321,3 +321,31 @@ test_yum_update_allowed if {
 
 	count(r) == 0
 }
+
+test_scripts_run_by_shell[name] if {
+	some name, tc in {
+		"sh -c denied": {
+			"run": {"Value": [`sh -c "apt-get update"`]},
+			"expected": 1,
+		},
+		"sh -c allowed": {
+			"run": {"Value": [`sh -c "apt-get update && apt-get install -y curl"`]},
+			"expected": 0,
+		},
+		"install in sh -c after update allowed": {
+			"run": {"Value": [`apt-get update && sh -c "apt-get install -y curl"`]},
+			"expected": 0,
+		},
+		"exec form with shell denied": {
+			"run": {"JSON": true, "Value": ["/bin/sh", "-c", "apt-get update"]},
+			"expected": 1,
+		},
+		"heredoc to shell denied": {
+			"run": {"Value": ["bash -e <<EOF\napt-get update\nEOF"]},
+			"expected": 1,
+		},
+	}
+
+	r := deny with input as {"Stages": [{"Name": "ubuntu:18.04", "Commands": [object.union({"Cmd": "run"}, tc.run)]}]}
+	count(r) == tc.expected
+}

@@ -24,12 +24,13 @@ package builtin.dockerfile.DS015
 
 import rego.v1
 
+import data.lib.cmdutil
 import data.lib.docker
 
 deny contains res if {
 	run := docker.run[_]
 	run_cmd := concat(" ", run.Value)
-	cmds := docker.split_cmd(run_cmd)
+	cmds := cmdutil.commands(run)
 
 	install_indexes := has_install(cmds, {"yum"})
 	not install_followed_by_clean(cmds, {"yum"}, install_indexes)

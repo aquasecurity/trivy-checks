@@ -24,6 +24,7 @@ package builtin.dockerfile.DS017
 
 import rego.v1
 
+import data.lib.cmdutil
 import data.lib.docker
 
 install_cmds := {
@@ -51,8 +52,7 @@ package_managers := {
 
 deny contains res if {
 	run := docker.run[_]
-	run_cmd := concat(" ", run.Value)
-	cmds := docker.split_cmd(run_cmd)
+	cmds := cmdutil.commands(run)
 
 	some package_manager
 	update_indexes := has_update(cmds, package_managers[package_manager])

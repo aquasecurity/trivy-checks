@@ -52,6 +52,8 @@ stage_instructions(typ) := {stage: instructions |
 	]
 }
 
+# Deprecated: use cmdutil.commands, which takes the RUN instruction and also
+# returns the commands of scripts run by "sh -c" and of heredocs passed to a shell.
 split_cmd(s) := sh.parse_commands(s)
 
 command_indexes(cmds, cmds_to_check, package_manager) := cmd_indexes if {
