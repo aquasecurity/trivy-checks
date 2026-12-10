@@ -15,7 +15,8 @@
 #   provider: google
 #   service: gke
 #   severity: HIGH
-#   recommended_action: Enable master authorized networks
+#   minimum_trivy_version: 0.78.0
+#   recommended_action: Enable master authorized networks or disable IP-based endpoints
 #   input:
 #     selector:
 #       - type: cloud
@@ -28,10 +29,12 @@ package builtin.google.gke.google0061
 import rego.v1
 
 import data.lib.cloud.metadata
+import data.lib.cloud.value
 
 deny contains res if {
 	some cluster in input.google.gke.clusters
 	isManaged(cluster)
+	value.is_true(cluster.controlplaneendpoints.ipendpoints.enabled)
 	not cluster.masterauthorizednetworks.enabled.value
 	res := result.new(
 		"Cluster does not have master authorized networks enabled.",
