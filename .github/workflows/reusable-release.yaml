@@ -24,7 +24,7 @@ jobs:
       contents: read
 
   release:
-    runs-on: ubuntu-2404-2core
+    runs-on: ${{ vars.TRIVY_LARGE_RUNNER_2CORE || 'ubuntu-latest' }}
     needs: integration-tests
     permissions:
       contents: read
