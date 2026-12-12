@@ -1,5 +1,5 @@
 
-Different FROMs can't have the same alias defined.
+Each stage should have a unique name. If two stages share a name, it is not clear which of them a reference to that name uses.
 
 ### Impact
 <!-- Add Impact here -->

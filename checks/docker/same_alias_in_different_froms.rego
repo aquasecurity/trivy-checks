@@ -1,6 +1,6 @@
 # METADATA
 # title: "Duplicate aliases defined in different FROMs"
-# description: "Different FROMs can't have the same alias defined."
+# description: "Each stage should have a unique name. If two stages share a name, it is not clear which of them a reference to that name uses."
 # scope: package
 # schemas:
 # - input: schema["dockerfile"]
@@ -14,7 +14,7 @@
 #     - DS012
 #     - no-duplicate-alias
 #     - docker-no-duplicate-alias
-#   severity: CRITICAL
+#   severity: MEDIUM
 #   recommended_action: "Change aliases to make them different"
 #   input:
 #     selector:
