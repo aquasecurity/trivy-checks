@@ -1,36 +1,72 @@
 kubernetes:
-    good:
-        - |-
-          apiVersion: v1
-          kind: Pod
-          metadata:
-            name: hello-docker-socket
-          spec:
-            containers:
+  good:
+    - |-
+      apiVersion: v1
+      kind: Pod
+      metadata:
+          name: hello-docker-socket
+      spec:
+          containers:
               - command:
                   - sh
-                  - "-c"
+                  - -c
                   - echo 'Hello' && sleep 1h
                 image: busybox
                 name: hello
-            volumes:
+          volumes:
               - name: test-volume
-    bad:
-        - |-
-          apiVersion: v1
-          kind: Pod
-          metadata:
-            name: hello-docker-socket
-          spec:
-            containers:
+    - |-
+      apiVersion: v1
+      kind: Pod
+      metadata:
+          name: hello-docker-socket
+      spec:
+          containers:
               - command:
                   - sh
-                  - "-c"
+                  - -c
                   - echo 'Hello' && sleep 1h
                 image: busybox
                 name: hello
-            volumes:
-              - name: test-volume
-                hostPath:
-                  path: "/var/run/docker.sock"
+          volumes:
+              - hostPath:
+                  path: /var/log/pods
                   type: Directory
+                name: test-volume
+  bad:
+    - |-
+      apiVersion: v1
+      kind: Pod
+      metadata:
+          name: hello-docker-socket
+      spec:
+          containers:
+              - command:
+                  - sh
+                  - -c
+                  - echo 'Hello' && sleep 1h
+                image: busybox
+                name: hello
+          volumes:
+              - hostPath:
+                  path: /var/run/docker.sock
+                  type: Directory
+                name: test-volume
+    - |-
+      apiVersion: v1
+      kind: Pod
+      metadata:
+          name: hello-docker-socket
+      spec:
+          containers:
+              - command:
+                  - sh
+                  - -c
+                  - echo 'Hello' && sleep 1h
+                image: busybox
+                name: hello
+          volumes:
+              - hostPath:
+                  path: /run/docker.sock
+                  type: Socket
+                name: test-volume
