@@ -47,5 +47,60 @@ test_docker_socket_mounted_denied if {
 	}
 
 	count(r) == 1
-	r[_].msg == "Pod 'hello-docker-socket' should not specify '/var/run/docker.socker' in 'spec.template.volumes.hostPath.path'"
+	r[_].msg == "Pod 'hello-docker-socket' should not specify '/var/run/docker.sock' in 'spec.template.volumes.hostPath.path'"
+}
+
+# /var/run is a symlink to /run on most Linux distributions,
+# so /run/docker.sock is the same socket.
+test_docker_socket_mounted_from_run_denied if {
+	r := deny with input as {
+		"apiVersion": "apps/v1",
+		"kind": "DaemonSet",
+		"metadata": {"name": "hello-docker-socket"},
+		"spec": {
+			"selector": {"matchLabels": {"app": "hello"}},
+			"template": {
+				"metadata": {"labels": {"app": "hello"}},
+				"spec": {
+					"containers": [{
+						"image": "busybox",
+						"name": "hello",
+					}],
+					"volumes": [{
+						"name": "test-volume",
+						"hostPath": {
+							"path": "/run/docker.sock",
+							"type": "Socket",
+						},
+					}],
+				},
+			},
+		},
+	}
+
+	count(r) == 1
+	r[_].msg == "DaemonSet 'hello-docker-socket' should not specify '/run/docker.sock' in 'spec.template.volumes.hostPath.path'"
+}
+
+test_other_host_path_mounted_allowed if {
+	r := deny with input as {
+		"apiVersion": "v1",
+		"kind": "Pod",
+		"metadata": {"name": "hello-docker-socket"},
+		"spec": {
+			"containers": [{
+				"image": "busybox",
+				"name": "hello",
+			}],
+			"volumes": [{
+				"name": "test-volume",
+				"hostPath": {
+					"path": "/var/log/pods",
+					"type": "Directory",
+				},
+			}],
+		},
+	}
+
+	count(r) == 0
 }
