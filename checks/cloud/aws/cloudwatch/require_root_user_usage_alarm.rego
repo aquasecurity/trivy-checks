@@ -36,7 +36,7 @@ import rego.v1
 
 import data.lib.aws.trails
 
-pattern := `$.userIdentity.type = "Root" && $.userIdentity.invokedBy NOT EXISTS && &.eventType != "AwsServiceEvent"`
+pattern := `$.userIdentity.type = "Root" && $.userIdentity.invokedBy NOT EXISTS && $.eventType != "AwsServiceEvent"`
 
 deny contains res if {
 	some trail in trails.trails_without_filter(pattern)
