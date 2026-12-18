@@ -45,6 +45,8 @@ elb_secure_policies := {
 	"ELBSecurityPolicy-TLS13-1-2-RFC9151-INTEROP2-FIPS-2023-07",
 	"ELBSecurityPolicy-TLS13-1-2-RFC9151-INTEROP3-FIPS-2023-07",
 	"ELBSecurityPolicy-TLS13-1-2-RFC9151-INTEROP4-FIPS-2023-07",
+	"ELBSecurityPolicy-TLS13-1-3-CNSA2-INTEROP1-FIPS-PQ-2026-07",
+	"ELBSecurityPolicy-TLS13-1-2-CNSA2-INTEROP2-FIPS-PQ-2026-07",
 	"ELBSecurityPolicy-FS-1-2-Res-2020-10",
 	"ELBSecurityPolicy-FS-1-2-Res-2019-08",
 	"ELBSecurityPolicy-FS-1-2-2019-08",
