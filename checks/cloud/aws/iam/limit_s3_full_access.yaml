@@ -30,6 +30,37 @@ cloudformation:
                   Principal:
                     Service: ec2.amazonaws.com
                   Action: sts:AssumeRole
+    - |-
+      AWSTemplateFormatVersion: "2010-09-09"
+
+      Resources:
+        GoodUser:
+          Type: AWS::IAM::User
+          Properties:
+            UserName: good_user
+            Policies:
+              - PolicyName: good_user_policy
+                PolicyDocument:
+                  Version: "2012-10-17"
+                  Statement:
+                    - Effect: Allow
+                      Action:
+                        - s3:GetObject
+                      Resource: arn:aws:s3:::examplebucket/*
+
+        GoodGroup:
+          Type: AWS::IAM::Group
+          Properties:
+            GroupName: good_group
+            Policies:
+              - PolicyName: good_group_policy
+                PolicyDocument:
+                  Version: "2012-10-17"
+                  Statement:
+                    - Effect: Allow
+                      Action:
+                        - s3:GetObject
+                      Resource: arn:aws:s3:::examplebucket/*
   bad:
     - |-
       AWSTemplateFormatVersion: "2010-09-09"
@@ -59,6 +90,38 @@ cloudformation:
                   Principal:
                     Service: ec2.amazonaws.com
                   Action: sts:AssumeRole
+    - |-
+      AWSTemplateFormatVersion: "2010-09-09"
+
+      Resources:
+        BadUser:
+          Type: AWS::IAM::User
+          Properties:
+            UserName: bad_user
+            Policies:
+              - PolicyName: bad_user_policy
+                PolicyDocument:
+                  Version: "2012-10-17"
+                  Statement:
+                    - Effect: Allow
+                      Action: s3:*
+                      Resource: '*'
+    - |-
+      AWSTemplateFormatVersion: "2010-09-09"
+
+      Resources:
+        BadGroup:
+          Type: AWS::IAM::Group
+          Properties:
+            GroupName: bad_group
+            Policies:
+              - PolicyName: bad_group_policy
+                PolicyDocument:
+                  Version: "2012-10-17"
+                  Statement:
+                    - Effect: Allow
+                      Action: s3:*
+                      Resource: '*'
 terraform:
   good:
     - |-
@@ -98,6 +161,44 @@ terraform:
       resource "aws_iam_role_policy_attachment" "good_role_policy_attachment" {
         role       = aws_iam_role.good_role.name
         policy_arn = aws_iam_policy.good_policy.arn
+      }
+    - |-
+      resource "aws_iam_user" "good_user" {
+        name = "good_user"
+      }
+
+      resource "aws_iam_user_policy" "good_user_policy" {
+        name = "good_user_policy"
+        user = aws_iam_user.good_user.name
+        policy = jsonencode({
+          Version = "2012-10-17"
+          Statement = [
+            {
+              Effect   = "Allow"
+              Action   = "s3:GetObject"
+              Resource = "arn:aws:s3:::examplebucket/*"
+            }
+          ]
+        })
+      }
+
+      resource "aws_iam_group" "good_group" {
+        name = "good_group"
+      }
+
+      resource "aws_iam_group_policy" "good_group_policy" {
+        name  = "good_group_policy"
+        group = aws_iam_group.good_group.name
+        policy = jsonencode({
+          Version = "2012-10-17"
+          Statement = [
+            {
+              Effect   = "Allow"
+              Action   = "s3:GetObject"
+              Resource = "arn:aws:s3:::examplebucket/*"
+            }
+          ]
+        })
       }
   bad:
     - |-
@@ -139,4 +240,42 @@ terraform:
       resource "aws_iam_role_policy_attachment" "bad_role_policy_attachment" {
         role       = aws_iam_role.bad_role.name
         policy_arn = aws_iam_policy.bad_policy.arn
+      }
+    - |-
+      resource "aws_iam_user" "bad_user" {
+        name = "bad_user"
+      }
+
+      resource "aws_iam_user_policy" "bad_user_policy" {
+        name = "bad_user_policy"
+        user = aws_iam_user.bad_user.name
+        policy = jsonencode({
+          Version = "2012-10-17"
+          Statement = [
+            {
+              Effect   = "Allow"
+              Action   = "s3:*"
+              Resource = "*"
+            }
+          ]
+        })
+      }
+    - |-
+      resource "aws_iam_group" "bad_group" {
+        name = "bad_group"
+      }
+
+      resource "aws_iam_group_policy" "bad_group_policy" {
+        name  = "bad_group_policy"
+        group = aws_iam_group.bad_group.name
+        policy = jsonencode({
+          Version = "2012-10-17"
+          Statement = [
+            {
+              Effect   = "Allow"
+              Action   = "s3:*"
+              Resource = "*"
+            }
+          ]
+        })
       }
