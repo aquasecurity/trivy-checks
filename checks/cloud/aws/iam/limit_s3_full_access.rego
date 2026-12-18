@@ -67,3 +67,23 @@ deny contains res if {
 		policy.document,
 	)
 }
+
+deny contains res if {
+	some user in input.aws.iam.users
+	some policy in user.policies
+	some action in allowed_s3_dangerous_actions(policy.document.value)
+	res = result.new(
+		sprintf("IAM user uses a policy that allows '%s' action", [action]),
+		policy.document,
+	)
+}
+
+deny contains res if {
+	some group in input.aws.iam.groups
+	some policy in group.policies
+	some action in allowed_s3_dangerous_actions(policy.document.value)
+	res = result.new(
+		sprintf("IAM group uses a policy that allows '%s' action", [action]),
+		policy.document,
+	)
+}
