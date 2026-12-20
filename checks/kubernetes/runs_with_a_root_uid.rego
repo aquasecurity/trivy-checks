@@ -31,12 +31,6 @@ failRootUserId contains securityContext if {
 	securityContext.runAsUser == 0
 }
 
-failRootUserId contains securityContext if {
-	pod := kubernetes.pods[_]
-	securityContext := pod.spec.securityContext
-	securityContext.runAsUser == 0
-}
-
 deny contains res if {
 	cause := failRootUserId[_]
 	msg := "securityContext.runAsUser should be set to a value greater than 0"
