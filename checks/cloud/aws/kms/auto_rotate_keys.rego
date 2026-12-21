@@ -34,7 +34,7 @@ import data.lib.cloud.value
 
 deny contains res if {
 	some key in input.aws.kms.keys
-	is_not_sign_key(key)
+	rotation_supported(key)
 	rotation_disabled(key)
 	res := result.new(
 		"Key does not have rotation enabled.",
@@ -42,9 +42,26 @@ deny contains res if {
 	)
 }
 
-is_not_sign_key(key) if value.is_not_equal(key.usage, "SIGN_VERIFY")
+# Automatic rotation is only supported for symmetric keys with
+# ENCRYPT_DECRYPT usage and KMS-generated key material (origin AWS_KMS).
+# Missing fields take the CloudFormation / Terraform defaults.
+rotation_supported(key) if {
+	encrypt_decrypt_usage(key)
+	symmetric_default_spec(key)
+	aws_kms_origin(key)
+}
 
-is_not_sign_key(key) if not key.usage
+encrypt_decrypt_usage(key) if value.is_equal(key.usage, "ENCRYPT_DECRYPT")
+
+encrypt_decrypt_usage(key) if not key.usage
+
+symmetric_default_spec(key) if value.is_equal(key.keyspec, "SYMMETRIC_DEFAULT")
+
+symmetric_default_spec(key) if not key.keyspec
+
+aws_kms_origin(key) if value.is_equal(key.origin, "AWS_KMS")
+
+aws_kms_origin(key) if not key.origin
 
 rotation_disabled(key) if value.is_false(key.rotationenabled)
 
