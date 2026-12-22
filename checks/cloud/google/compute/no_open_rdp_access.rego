@@ -36,7 +36,6 @@ import data.lib.net
 deny contains res if {
 	some network in input.google.compute.networks
 	count(object.get(network.firewall, "sourcetags", [])) == 0
-	count(object.get(network.firewall, "targettags", [])) == 0
 
 	some rule in network.firewall.ingressrules
 	rule.firewallrule.isallow.value
