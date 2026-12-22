@@ -77,3 +77,39 @@ test_pod_without_volumes if {
 	# Assert that the result should be allowed (no denial)
 	count(r) == 0
 }
+
+# These directories contain the socket of the container runtime
+test_pod_with_container_runtime_directories if {
+	paths := {
+		"/run",
+		"/run/containerd",
+		"/run/crio",
+		"/var/run",
+		"/var/run/containerd",
+		"/var/run/crio",
+	}
+
+	every path in paths {
+		r := deny with input as {
+			"apiVersion": "v1",
+			"kind": "Pod",
+			"metadata": {"name": "runtime-directory"},
+			"spec": {
+				"containers": [{
+					"image": "busybox",
+					"name": "agent",
+					"volumeMounts": [{
+						"name": "host",
+						"mountPath": "/host",
+						"readOnly": true,
+					}],
+				}],
+				"volumes": [{
+					"name": "host",
+					"hostPath": {"path": path},
+				}],
+			},
+		}
+		count(r) == 1
+	}
+}
