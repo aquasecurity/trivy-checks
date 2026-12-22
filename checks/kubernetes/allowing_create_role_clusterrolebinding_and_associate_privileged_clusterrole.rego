@@ -40,9 +40,20 @@ allowing_create_clusterrolebindings_binding_and_associate_cluster_role contains 
 	createRule.verbs[_] == "create"
 
 	bindRule.apiGroups[_] == rbacAPIGroups[_]
-	bindRule.resources[_] == "clusterroles"
 	bindRule.verbs[_] == "bind"
-	applies_to_all_names(bindRule)
+	binds_privileged_role(bindRule)
+}
+
+binds_privileged_role(rule) if {
+	rule.resources[_] == "clusterroles"
+	applies_to_all_names(rule)
+}
+
+# cluster-admin is a default ClusterRole that allows every action on every resource,
+# so permission to bind only this role is enough to become a cluster admin.
+binds_privileged_role(rule) if {
+	rule.resources[_] == "clusterroles"
+	rule.resourceNames[_] == "cluster-admin"
 }
 
 # Wildcards are not supported in resourceNames, a rule applies to all objects

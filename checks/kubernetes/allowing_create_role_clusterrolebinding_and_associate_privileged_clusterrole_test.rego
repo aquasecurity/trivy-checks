@@ -324,3 +324,72 @@ test_allowing_create_clusterrolebindings_binding_and_associate_clusterrole_bind_
 
 	count(r) == 0
 }
+
+test_allowing_create_clusterrolebinding_and_associate_cluster_admin if {
+	r := deny with input as {
+		"apiVersion": "rbac.authorization.k8s.io/v1",
+		"kind": "ClusterRole",
+		"metadata": {"name": "binding-creator"},
+		"rules": [
+			{
+				"apiGroups": ["rbac.authorization.k8s.io"],
+				"resources": ["clusterrolebindings"],
+				"verbs": ["create"],
+			},
+			{
+				"apiGroups": ["rbac.authorization.k8s.io"],
+				"resources": ["clusterroles"],
+				"verbs": ["bind"],
+				"resourceNames": ["cluster-admin"],
+			},
+		],
+	}
+
+	count(r) == 1
+}
+
+test_allowing_create_clusterrolebinding_and_associate_cluster_admin_among_other_names if {
+	r := deny with input as {
+		"apiVersion": "rbac.authorization.k8s.io/v1",
+		"kind": "ClusterRole",
+		"metadata": {"name": "binding-creator"},
+		"rules": [
+			{
+				"apiGroups": ["rbac.authorization.k8s.io"],
+				"resources": ["clusterrolebindings"],
+				"verbs": ["create"],
+			},
+			{
+				"apiGroups": ["rbac.authorization.k8s.io"],
+				"resources": ["clusterroles"],
+				"verbs": ["bind"],
+				"resourceNames": ["view", "cluster-admin"],
+			},
+		],
+	}
+
+	count(r) == 1
+}
+
+test_allowing_create_clusterrolebinding_and_associate_role_named_cluster_admin if {
+	r := deny with input as {
+		"apiVersion": "rbac.authorization.k8s.io/v1",
+		"kind": "ClusterRole",
+		"metadata": {"name": "binding-creator"},
+		"rules": [
+			{
+				"apiGroups": ["rbac.authorization.k8s.io"],
+				"resources": ["clusterrolebindings"],
+				"verbs": ["create"],
+			},
+			{
+				"apiGroups": ["rbac.authorization.k8s.io"],
+				"resources": ["roles"],
+				"verbs": ["bind"],
+				"resourceNames": ["cluster-admin"],
+			},
+		],
+	}
+
+	count(r) == 0
+}
