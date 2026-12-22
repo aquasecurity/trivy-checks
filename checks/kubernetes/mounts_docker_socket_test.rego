@@ -104,3 +104,39 @@ test_other_host_path_mounted_allowed if {
 
 	count(r) == 0
 }
+
+pod_with_host_path(path) := {
+	"apiVersion": "v1",
+	"kind": "Pod",
+	"metadata": {"name": "node-agent"},
+	"spec": {
+		"containers": [{
+			"image": "busybox",
+			"name": "agent",
+		}],
+		"volumes": [{
+			"name": "host",
+			"hostPath": {"path": path},
+		}],
+	},
+}
+
+test_container_runtime_sockets_mounted_denied if {
+	every path in [
+		"/run/containerd/containerd.sock",
+		"/var/run/containerd/containerd.sock",
+		"/run/crio/crio.sock",
+		"/var/run/crio/crio.sock",
+	] {
+		r := deny with input as pod_with_host_path(path)
+		count(r) == 1
+		r[_].msg == sprintf("Pod 'node-agent' should not specify '%s' in 'spec.template.volumes.hostPath.path'", [path])
+	}
+}
+
+test_other_paths_of_container_runtimes_allowed if {
+	every path in ["/run/containerd/io.containerd.grpc.v1.cri", "/var/log/crio"] {
+		r := deny with input as pod_with_host_path(path)
+		count(r) == 0
+	}
+}
