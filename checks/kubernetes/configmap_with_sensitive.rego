@@ -90,17 +90,19 @@ ConfigMapWithSensitive contains sensitiveData if {
 
 ConfigMapWithSensitive contains sensitiveData if {
 	kubernetes.kind == "ConfigMap"
-	values = split(kubernetes.object.data[d], "\n")
-	val = split(values[v], ":")
-	regex.match(patternsForEmail, val[v])
+	values := split(kubernetes.object.data[d], "\n")
+	some line in values
+	some part in split(line, ":")
+	regex.match(patternsForEmail, part)
 	sensitiveData = d
 }
 
 ConfigMapWithSensitive contains sensitiveData if {
-	input.kind == "ConfigMap"
-	values = split(kubernetes.object.data[d], "\n")
-	val = split(values[v], ":")
-	regex.match(patternForIbanAndPassport[p], val[v])
+	kubernetes.kind == "ConfigMap"
+	values := split(kubernetes.object.data[d], "\n")
+	some line in values
+	some part in split(line, ":")
+	regex.match(patternForIbanAndPassport[p], part)
 	sensitiveData = d
 }
 

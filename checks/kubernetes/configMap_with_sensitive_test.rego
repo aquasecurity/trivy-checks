@@ -31,3 +31,54 @@ test_configMap_with_sensitive_allowed if {
 
 	count(r) == 0
 }
+
+test_configMap_with_email_in_first_line_reports_key if {
+	r := deny with input as {
+		"apiVersion": "v1",
+		"kind": "ConfigMap",
+		"metadata": {"name": "cm-email"},
+		"data": {
+			"app.properties": "owner: alice@example.com",
+		},
+	}
+
+	count(r) == 1
+	"app.properties" in ConfigMapWithSensitive with input as {
+		"apiVersion": "v1",
+		"kind": "ConfigMap",
+		"metadata": {"name": "cm-email"},
+		"data": {
+			"app.properties": "owner: alice@example.com",
+		},
+	}
+}
+
+test_configMap_with_email_on_later_line_reports_key if {
+	inp := {
+		"apiVersion": "v1",
+		"kind": "ConfigMap",
+		"metadata": {"name": "cm-email-multi"},
+		"data": {
+			"app.properties": "a: 1\nb: 2\nowner: alice@example.com",
+		},
+	}
+	r := deny with input as inp
+
+	count(r) == 1
+	"app.properties" in ConfigMapWithSensitive with input as inp
+}
+
+test_configMap_with_iban_in_first_line_reports_key if {
+	inp := {
+		"apiVersion": "v1",
+		"kind": "ConfigMap",
+		"metadata": {"name": "cm-iban"},
+		"data": {
+			"bank.properties": "account: DE89 3704 0044 0532 0130 00",
+		},
+	}
+	r := deny with input as inp
+
+	count(r) == 1
+	"bank.properties" in ConfigMapWithSensitive with input as inp
+}
