@@ -97,3 +97,16 @@ test_configMap_with_iban_in_value_reports_key if {
 		r,
 	)
 }
+
+test_configMap_with_base64_cert_does_not_match_iban if {
+	r := deny with input as {
+		"apiVersion": "v1",
+		"kind": "ConfigMap",
+		"metadata": {"name": "cm-ca-bundle"},
+		"data": {
+			"ca.crt": "MIIDabSC34MCN32EZLxyz",
+		},
+	}
+
+	count(r) == 0
+}
