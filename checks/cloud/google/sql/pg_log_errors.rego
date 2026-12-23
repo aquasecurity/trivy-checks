@@ -32,10 +32,14 @@ import rego.v1
 
 import data.lib.google.database
 
+# Cloud SQL lists the values of log_min_messages in lower case
+# https://docs.cloud.google.com/sql/docs/postgres/flags
+levels_above_error := {"log", "fatal", "panic"}
+
 deny contains res if {
 	some instance in input.google.sql.instances
 	database.is_postgres(instance)
-	instance.settings.flags.logminmessages.value in {"FATAL", "PANIC", "LOG"}
+	lower(instance.settings.flags.logminmessages.value) in levels_above_error
 	res := result.new(
 		"Database instance is not configured to log errors.",
 		instance.settings.flags.logminmessages,

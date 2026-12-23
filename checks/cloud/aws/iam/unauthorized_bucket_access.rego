@@ -23,6 +23,7 @@
 #       subtypes:
 #         - service: iam
 #           provider: aws
+#   examples: checks/cloud/aws/iam/unauthorized_bucket_access.yaml
 package builtin.aws.iam.aws0346
 
 import rego.v1
@@ -37,7 +38,7 @@ allows_s3_put_and_get(document) if {
 	value := json.unmarshal(document)
 	some statement in value.Statement
 	lower(statement.Effect) == "allow"
-	statement.Resource == "*"
+	"*" in statement.Resource
 	allowed_actions := [lower(action) | some action in statement.Action]
 	"s3:get*" in allowed_actions
 	"s3:put*" in allowed_actions

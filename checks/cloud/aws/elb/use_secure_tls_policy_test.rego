@@ -44,6 +44,18 @@ test_allow_with_ext1_tls_policy if {
 	test.assert_empty(check.deny) with input as inp
 }
 
+test_allow_with_cnsa2_tls_1_3_policy if {
+	inp := {"aws": {"elb": {"loadbalancers": [{"listeners": [{"tlspolicy": {"value": "ELBSecurityPolicy-TLS13-1-3-CNSA2-INTEROP1-FIPS-PQ-2026-07"}}]}]}}}
+
+	test.assert_empty(check.deny) with input as inp
+}
+
+test_allow_with_cnsa2_tls_1_2_policy if {
+	inp := {"aws": {"elb": {"loadbalancers": [{"listeners": [{"tlspolicy": {"value": "ELBSecurityPolicy-TLS13-1-2-CNSA2-INTEROP2-FIPS-PQ-2026-07"}}]}]}}}
+
+	test.assert_empty(check.deny) with input as inp
+}
+
 test_allow_without_tls_policy if {
 	inp := {"aws": {"elb": {"loadbalancers": [{"listeners": [{"tlspolicy": {"value": ""}}]}]}}}
 

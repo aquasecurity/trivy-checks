@@ -36,10 +36,9 @@ import rego.v1
 
 import data.lib.kubernetes
 
-default checkRunAsNonRoot := false
-
 # getNonRootContainers returns the names of all containers which have
-# securityContext.runAsNonRoot set to true.
+# securityContext.runAsNonRoot set to true, on the container or inherited
+# from the pod.
 getNonRootContainers contains container if {
 	allContainers := kubernetes.containers[_]
 	allContainers.securityContext.runAsNonRoot == true
@@ -53,19 +52,7 @@ getRootContainers contains container if {
 	not getNonRootContainers[container.name]
 }
 
-# checkRunAsNonRoot is true if securityContext.runAsNonRoot is set to false
-# or if securityContext.runAsNonRoot is not set.
-checkRunAsNonRootContainers if {
-	count(getRootContainers) > 0
-}
-
-checkRunAsNonRootPod if {
-	allPods := kubernetes.pods[_]
-	not allPods.spec.securityContext.runAsNonRoot
-}
-
 deny contains res if {
-	checkRunAsNonRootPod
 	output := getRootContainers[_]
 	msg := kubernetes.format(sprintf("Container '%s' of %s '%s' should set 'securityContext.runAsNonRoot' to true", [output.name, kubernetes.kind, kubernetes.name]))
 	res := result.new(msg, output)
