@@ -139,3 +139,22 @@ test_run_as_non_root_set_to_true_for_pod_with_ephemeral_container_allowed if {
 
 	test.assert_empty(r)
 }
+
+test_run_as_non_root_set_to_false_for_container_overrides_pod_denied if {
+	r := deny with input as {
+		"apiVersion": "v1",
+		"kind": "Pod",
+		"metadata": {"name": "hello-run-as-root"},
+		"spec": {
+			"securityContext": {"runAsNonRoot": true},
+			"containers": [{
+				"name": "hello",
+				"image": "busybox",
+				"securityContext": {"runAsNonRoot": false},
+			}],
+		},
+	}
+
+	count(r) == 1
+	r[_].msg == "Container 'hello' of Pod 'hello-run-as-root' should set 'securityContext.runAsNonRoot' to true"
+}
