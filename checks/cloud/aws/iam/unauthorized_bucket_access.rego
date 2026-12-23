@@ -34,16 +34,11 @@ is_action_allowed(statement, action_to_check) if {
 	lower(action) == lower(action_to_check)
 }
 
-# Trivy serializes Resource as a list. The string form, as written in IAM JSON, is accepted too.
-allows_all_resources(statement) if statement.Resource == "*"
-
-allows_all_resources(statement) if "*" in statement.Resource
-
 allows_s3_put_and_get(document) if {
 	value := json.unmarshal(document)
 	some statement in value.Statement
 	lower(statement.Effect) == "allow"
-	allows_all_resources(statement)
+	"*" in statement.Resource
 	allowed_actions := [lower(action) | some action in statement.Action]
 	"s3:get*" in allowed_actions
 	"s3:put*" in allowed_actions

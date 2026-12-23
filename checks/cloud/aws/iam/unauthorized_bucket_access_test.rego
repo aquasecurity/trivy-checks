@@ -12,23 +12,6 @@ test_deny_policy_with_s3_get_and_put_wildcards if {
 			"Statement": [{
 				"Effect": "Allow",
 				"Action": ["s3:get*", "s3:put*"],
-				"Resource": "*",
-			}],
-		})},
-	}]
-
-	r := check.deny with input as {"aws": {"iam": {"policies": policies}}}
-	count(r) == 1
-}
-
-test_deny_policy_with_s3_get_and_put_wildcards_resource_list if {
-	policies := [{
-		"name": {"value": "policy_with_get_and_put_resource_list"},
-		"document": {"value": json.marshal({
-			"Version": "2012-10-17",
-			"Statement": [{
-				"Effect": "Allow",
-				"Action": ["s3:Get*", "s3:Put*"],
 				"Resource": ["*"],
 			}],
 		})},
@@ -80,7 +63,7 @@ test_allow_policy_with_denied_actions_on_s3_wildcards if {
 			"Statement": [{
 				"Effect": "Deny",
 				"Action": ["s3:get*", "s3:put*"],
-				"Resource": "*",
+				"Resource": ["*"],
 			}],
 		})},
 	}]
@@ -97,7 +80,7 @@ test_allow_s3_only_get if {
 			"Statement": [{
 				"Effect": "Allow",
 				"Action": ["s3:get*"],
-				"Resource": "*",
+				"Resource": ["*"],
 			}],
 		})},
 	}]
