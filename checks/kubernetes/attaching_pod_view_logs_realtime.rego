@@ -25,18 +25,23 @@ import rego.v1
 
 readKinds := ["Role", "ClusterRole"]
 
+allowed_api_groups := {"", "*"}
+
+allows(rule, resource, verbs) if {
+	some group in rule.apiGroups
+	group in allowed_api_groups
+	some r in rule.resources
+	r == resource
+	some verb in rule.verbs
+	verb in verbs
+}
+
 attach_shell_on_pod contains ruleA if {
 	input.kind == readKinds[_]
-	some i, j
-	ruleA := input.rules[i]
-	ruleB := input.rules[j]
-	i < j
-	ruleA.apiGroups[_] == "*"
-	ruleA.resources[_] == "pods/attach"
-	ruleA.verbs[_] == "create"
-	ruleB.apiGroups[_] == "*"
-	ruleB.resources[_] == "pods"
-	ruleB.verbs[_] == "get"
+	some ruleA in input.rules
+	allows(ruleA, "pods/attach", {"create", "*"})
+	some ruleB in input.rules
+	allows(ruleB, "pods", {"get", "*"})
 }
 
 deny contains res if {

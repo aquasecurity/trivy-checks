@@ -25,10 +25,12 @@ import rego.v1
 
 readKinds := ["Role", "ClusterRole"]
 
+allowed_api_groups := {"", "*"}
+
 impersonatePrivilegedGroups contains input.rules[ru] if {
 	some ru
 	input.kind == readKinds[_]
-	input.rules[ru].apiGroups[_] == "*"
+	input.rules[ru].apiGroups[_] in allowed_api_groups
 	input.rules[ru].resources[_] == "groups"
 	input.rules[ru].verbs[_] == "impersonate"
 }

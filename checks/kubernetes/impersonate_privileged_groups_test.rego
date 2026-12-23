@@ -73,3 +73,20 @@ test_impersonate_privileged_groups_no_resource_no_verbs if {
 
 	count(r) == 0
 }
+
+test_impersonate_privileged_groups_core_api_group if {
+	r := deny with input as {
+		"apiVersion": "rbac.authorization.k8s.io/v1",
+		"kind": "ClusterRole",
+		"metadata": {
+			"name": "impersonator",
+		},
+		"rules": [{
+			"apiGroups": [""],
+			"resources": ["groups"],
+			"verbs": ["impersonate"],
+		}],
+	}
+
+	count(r) == 1
+}
