@@ -139,3 +139,24 @@ test_allow_access_with_source_tags if {
 	res := check.deny with input as inp
 	res == set()
 }
+
+test_deny_access_with_protocol_covering_tcp if {
+	every protocol in ["all", "6"] {
+		inp := {"google": {"compute": {"networks": [{"firewall": {
+			"sourcetags": [],
+			"targettags": [],
+			"ingressrules": [{
+				"firewallrule": {
+					"isallow": {"value": true},
+					"enforced": {"value": true},
+					"protocol": {"value": protocol},
+					"ports": [{"start": {"value": 0}, "end": {"value": 65535}}],
+				},
+				"sourceranges": [{"value": "0.0.0.0/0"}],
+			}],
+		}}]}}}
+
+		res := check.deny with input as inp
+		count(res) == 1
+	}
+}
