@@ -15,7 +15,7 @@
 #     - primary-supplementary-gid
 #     - kubernetes-primary-supplementary-gid
 #   severity: LOW
-#   recommended_actions: "Set 'containers[].securityContext.runAsGroup' to a non-zero integer or leave undefined."
+#   recommended_actions: "Set 'containers[].securityContext.runAsGroup', 'spec.securityContext.supplementalGroups[*]' and 'spec.securityContext.fsGroup' to non-zero integers or leave them undefined."
 #   input:
 #     selector:
 #     - type: kubernetes
