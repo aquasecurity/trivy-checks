@@ -25,14 +25,15 @@ import rego.v1
 
 import data.lib.kubernetes
 
-failRootUserId contains securityContext if {
+# rootUserContainers returns the containers that run as root, set on the
+# container or inherited from the pod
+rootUserContainers contains container if {
 	container := kubernetes.containers[_]
-	securityContext := container.securityContext
-	securityContext.runAsUser == 0
+	container.securityContext.runAsUser == 0
 }
 
 deny contains res if {
-	cause := failRootUserId[_]
-	msg := "securityContext.runAsUser should be set to a value greater than 0"
-	res := result.new(msg, cause)
+	container := rootUserContainers[_]
+	msg := kubernetes.format(sprintf("Container '%s' of %s '%s' should set 'securityContext.runAsUser' to a value greater than 0", [container.name, kubernetes.kind, kubernetes.name]))
+	res := result.new(msg, container)
 }

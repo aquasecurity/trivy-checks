@@ -43,7 +43,7 @@ test_run_as_user_set_to_zero_for_pod_denied if {
 	}
 
 	count(r) == 1
-	r[_].msg == "securityContext.runAsUser should be set to a value greater than 0"
+	r[_].msg == "Container 'hello' of Pod 'hello-run-as-group' should set 'securityContext.runAsUser' to a value greater than 0"
 }
 
 test_run_as_user_set_to_non_zero_for_pod_allowed if {
@@ -87,7 +87,7 @@ test_run_as_user_set_to_zero_for_ephemeral_container_denied if {
 		},
 	}
 
-	test.assert_equal_message("securityContext.runAsUser should be set to a value greater than 0", r)
+	test.assert_equal_message("Container 'debugger' of Pod 'hello-run-as-group' should set 'securityContext.runAsUser' to a value greater than 0", r)
 }
 
 test_run_as_user_zero_for_pod_overridden_by_container_allowed if {
@@ -108,7 +108,7 @@ test_run_as_user_zero_for_pod_overridden_by_container_allowed if {
 	count(r) == 0
 }
 
-test_run_as_user_zero_for_pod_inherited_by_one_container_denied if {
+test_run_as_user_zero_for_pod_inherited_by_containers_denied if {
 	r := deny with input as {
 		"apiVersion": "v1",
 		"kind": "Pod",
@@ -128,12 +128,18 @@ test_run_as_user_zero_for_pod_inherited_by_one_container_denied if {
 				},
 				{
 					"image": "busybox",
-					"name": "inherited",
+					"name": "first",
+				},
+				{
+					"image": "busybox",
+					"name": "second",
 				},
 			],
 		},
 	}
 
-	count(r) == 1
-	r[_].msg == "securityContext.runAsUser should be set to a value greater than 0"
+	{res.msg | some res in r} == {
+		"Container 'first' of Pod 'hello-run-as-user' should set 'securityContext.runAsUser' to a value greater than 0",
+		"Container 'second' of Pod 'hello-run-as-user' should set 'securityContext.runAsUser' to a value greater than 0",
+	}
 }
