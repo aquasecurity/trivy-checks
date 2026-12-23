@@ -28,6 +28,8 @@ package builtin.aws.iam.aws0346
 
 import rego.v1
 
+import data.lib.aws.iam
+
 is_action_allowed(statement, action_to_check) if {
 	lower(statement.Effect) == "allow"
 	some action in statement.Action
@@ -45,20 +47,10 @@ allows_s3_put_and_get(document) if {
 }
 
 deny contains res if {
-	some policy in input.aws.iam.policies
-	allows_s3_put_and_get(policy.document.value)
-	res = result.new(
+	some document in iam.policy_documents
+	allows_s3_put_and_get(document.value)
+	res := result.new(
 		"IAM policy allows both 's3:Get*' and 's3:Put*' actions on all resources",
-		policy.document,
-	)
-}
-
-deny contains res if {
-	some role in input.aws.iam.roles
-	some policy in role.policies
-	allows_s3_put_and_get(policy.document.value)
-	res = result.new(
-		"IAM role policy allows both 's3:Get*' and 's3:Put*' actions on all resources",
-		policy.document,
+		document,
 	)
 }
