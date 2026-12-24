@@ -43,9 +43,19 @@ disallowedVolumes := [
 	"/etc",
 	"/lib",
 	"/proc",
+	"/run",
+	"/run/containerd",
+	"/run/crio",
+	"/run/k3s",
+	"/run/k3s/containerd",
 	"/sys",
 	"/usr",
 	"/var/lib/docker",
+	"/var/run",
+	"/var/run/containerd",
+	"/var/run/crio",
+	"/var/run/k3s",
+	"/var/run/k3s/containerd",
 ]
 
 # getDisallowedVolumes returns a list of volumes
