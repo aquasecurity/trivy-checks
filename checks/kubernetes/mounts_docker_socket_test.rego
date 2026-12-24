@@ -127,6 +127,8 @@ test_container_runtime_sockets_mounted_denied if {
 		"/var/run/containerd/containerd.sock",
 		"/run/crio/crio.sock",
 		"/var/run/crio/crio.sock",
+		"/run/k3s/containerd/containerd.sock",
+		"/var/run/k3s/containerd/containerd.sock",
 	] {
 		r := deny with input as pod_with_host_path(path)
 		count(r) == 1

@@ -39,8 +39,9 @@ import data.lib.kubernetes
 
 name := input.metadata.name
 
-# Default sockets of Docker, containerd and CRI-O. On most Linux distributions
-# /var/run is a symlink to /run, so both paths lead to the same socket.
+# Default sockets of Docker, containerd and CRI-O, and of the containerd that
+# k3s and RKE2 run in their own directory. On most Linux distributions /var/run
+# is a symlink to /run, so both paths lead to the same socket.
 runtime_socket_paths := {
 	"/run/docker.sock",
 	"/var/run/docker.sock",
@@ -48,6 +49,8 @@ runtime_socket_paths := {
 	"/var/run/containerd/containerd.sock",
 	"/run/crio/crio.sock",
 	"/var/run/crio/crio.sock",
+	"/run/k3s/containerd/containerd.sock",
+	"/var/run/k3s/containerd/containerd.sock",
 }
 
 deny contains res if {
