@@ -14,6 +14,7 @@
 #     - KSV006
 #     - no-docker-sock-mount
 #     - kubernetes-no-docker-sock-mount
+#     - kubernetes-no-container-runtime-socket-mount
 #   severity: HIGH
 #   recommended_action: "Do not specify the socket of a container runtime, such as /var/run/docker.sock, /run/containerd/containerd.sock or /run/crio/crio.sock, in 'spec.template.volumes.hostPath.path'."
 #   input:
