@@ -44,3 +44,16 @@ terraform:
           protocol = "icmp"
         }
       }
+    - |-
+      resource "google_compute_firewall" "bad_example_with_target_tags" {
+        name    = "allow-all-to-web"
+        network = "default"
+
+        allow {
+          protocol = "tcp"
+          ports    = ["8080"]
+        }
+
+        source_ranges = ["0.0.0.0/0"]
+        target_tags   = ["web"]
+      }

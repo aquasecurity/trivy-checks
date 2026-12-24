@@ -50,7 +50,7 @@ kubernetes:
           volumes:
               - hostPath:
                   path: /var/run/docker.sock
-                  type: Directory
+                  type: Socket
                 name: test-volume
     - |-
       apiVersion: v1
