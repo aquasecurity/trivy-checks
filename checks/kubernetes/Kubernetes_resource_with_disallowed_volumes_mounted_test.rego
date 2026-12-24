@@ -84,9 +84,13 @@ test_pod_with_container_runtime_directories if {
 		"/run",
 		"/run/containerd",
 		"/run/crio",
+		"/run/k3s",
+		"/run/k3s/containerd",
 		"/var/run",
 		"/var/run/containerd",
 		"/var/run/crio",
+		"/var/run/k3s",
+		"/var/run/k3s/containerd",
 	}
 
 	every path in paths {
