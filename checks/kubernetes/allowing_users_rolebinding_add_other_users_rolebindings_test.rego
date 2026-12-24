@@ -38,7 +38,7 @@ test_allowing_users_rolebinding_add_other_users_their_rolebindings_no_resource_r
 	count(r) == 0
 }
 
-test_allowing_users_rolebinding_add_other_users_their_rolebindings_no_verb_get if {
+test_allowing_users_rolebinding_add_other_users_their_rolebindings_only_patch if {
 	r := deny with input as {
 		"apiVersion": "rbac.authorization.k8s.io/v1",
 		"kind": "Role",
@@ -49,7 +49,61 @@ test_allowing_users_rolebinding_add_other_users_their_rolebindings_no_verb_get i
 		"rules": [{
 			"apiGroups": ["*"],
 			"resources": ["rolebindings"],
-			"verbs": ["get1", "patch"],
+			"verbs": ["patch"],
+		}],
+	}
+
+	count(r) == 1
+}
+
+test_allowing_users_rolebinding_add_other_users_their_rolebindings_only_update if {
+	r := deny with input as {
+		"apiVersion": "rbac.authorization.k8s.io/v1",
+		"kind": "Role",
+		"metadata": {
+			"namespace": "default",
+			"name": "rolebinding-editor",
+		},
+		"rules": [{
+			"apiGroups": ["*"],
+			"resources": ["rolebindings"],
+			"verbs": ["update"],
+		}],
+	}
+
+	count(r) == 1
+}
+
+test_allowing_users_rolebinding_add_other_users_their_rolebindings_patch_and_update if {
+	r := deny with input as {
+		"apiVersion": "rbac.authorization.k8s.io/v1",
+		"kind": "Role",
+		"metadata": {
+			"namespace": "default",
+			"name": "rolebinding-editor",
+		},
+		"rules": [{
+			"apiGroups": ["*"],
+			"resources": ["rolebindings"],
+			"verbs": ["patch", "update"],
+		}],
+	}
+
+	count(r) == 1
+}
+
+test_allowing_users_rolebinding_add_other_users_their_rolebindings_read_only if {
+	r := deny with input as {
+		"apiVersion": "rbac.authorization.k8s.io/v1",
+		"kind": "Role",
+		"metadata": {
+			"namespace": "default",
+			"name": "rolebinding-editor",
+		},
+		"rules": [{
+			"apiGroups": ["*"],
+			"resources": ["rolebindings"],
+			"verbs": ["get", "list", "watch"],
 		}],
 	}
 
