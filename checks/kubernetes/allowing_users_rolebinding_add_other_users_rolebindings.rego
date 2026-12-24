@@ -30,8 +30,7 @@ allowing_users_rolebinding_add_other_users_their_rolebindings contains input.rul
 	input.kind == readKinds[_]
 	input.rules[ru].apiGroups[_] == "*"
 	input.rules[ru].resources[_] == "rolebindings"
-	input.rules[ru].verbs[_] == "get"
-	input.rules[ru].verbs[_] == "patch"
+	input.rules[ru].verbs[_] in {"patch", "update"}
 }
 
 deny contains res if {
