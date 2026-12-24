@@ -41,6 +41,10 @@ allowing_create_role_binding_and_associate_cluster_role contains createRule if {
 	createRule.resources[_] == "rolebindings"
 	createRule.verbs[_] == "create"
 
+	# the name of a new object is not known during authorization,
+	# so a rule with resourceNames does not allow `create`
+	applies_to_all_names(createRule)
+
 	bindRule.apiGroups[_] == rbacAPIGroups[_]
 	bindRule.verbs[_] == "bind"
 	binds_privileged_role(bindRule)
@@ -51,8 +55,9 @@ binds_privileged_role(rule) if {
 	applies_to_all_names(rule)
 }
 
-# cluster-admin is a default ClusterRole that allows every action on every resource,
-# so permission to bind only this role is enough to become a cluster admin.
+# cluster-admin is a default ClusterRole that allows every action on every resource.
+# A RoleBinding grants it only in its own namespace, so permission to bind only this
+# role is enough to get full access to that namespace.
 binds_privileged_role(rule) if {
 	rule.resources[_] == "clusterroles"
 	rule.resourceNames[_] == "cluster-admin"

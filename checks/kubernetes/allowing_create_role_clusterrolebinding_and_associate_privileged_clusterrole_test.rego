@@ -393,3 +393,19 @@ test_allowing_create_clusterrolebinding_and_associate_role_named_cluster_admin i
 
 	count(r) == 0
 }
+
+test_allowing_create_clusterrolebinding_and_associate_cluster_admin_create_rule_with_resource_names if {
+	r := deny with input as {
+		"apiVersion": "rbac.authorization.k8s.io/v1",
+		"kind": "ClusterRole",
+		"metadata": {"name": "binding-creator"},
+		"rules": [{
+			"apiGroups": ["rbac.authorization.k8s.io"],
+			"resources": ["rolebindings", "clusterrolebindings", "clusterroles"],
+			"verbs": ["create", "bind"],
+			"resourceNames": ["cluster-admin"],
+		}],
+	}
+
+	count(r) == 0
+}

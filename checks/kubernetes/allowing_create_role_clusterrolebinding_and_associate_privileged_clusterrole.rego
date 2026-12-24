@@ -39,6 +39,10 @@ allowing_create_clusterrolebindings_binding_and_associate_cluster_role contains 
 	createRule.resources[_] == "clusterrolebindings"
 	createRule.verbs[_] == "create"
 
+	# the name of a new object is not known during authorization,
+	# so a rule with resourceNames does not allow `create`
+	applies_to_all_names(createRule)
+
 	bindRule.apiGroups[_] == rbacAPIGroups[_]
 	bindRule.verbs[_] == "bind"
 	binds_privileged_role(bindRule)
