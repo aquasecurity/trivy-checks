@@ -15,7 +15,7 @@
 #     - no-docker-sock-mount
 #     - kubernetes-no-docker-sock-mount
 #   severity: HIGH
-#   recommended_action: "Do not specify /var/run/docker.socket in 'spec.template.volumes.hostPath.path'."
+#   recommended_action: "Do not specify /var/run/docker.sock or /run/docker.sock in 'spec.template.volumes.hostPath.path'."
 #   input:
 #     selector:
 #     - type: kubernetes
@@ -29,6 +29,7 @@
 #         - kind: daemonset
 #         - kind: cronjob
 #         - kind: job
+#   examples: checks/kubernetes/mounts_docker_socket.yaml
 package builtin.kubernetes.KSV006
 
 import rego.v1
@@ -37,17 +38,15 @@ import data.lib.kubernetes
 
 name := input.metadata.name
 
-default checkDockerSocket := false
-
-# checkDockerSocket is true if volumes.hostPath.path is set to /var/run/docker.sock
-# and is false if volumes.hostPath is set to some other path or not set.
-checkDockerSocket if {
-	volumes := kubernetes.volumes
-	volumes[_].hostPath.path == "/var/run/docker.sock"
-}
+# The Docker daemon socket is /var/run/docker.sock. On most Linux distributions
+# /var/run is a symlink to /run, and Docker's own systemd unit listens on
+# /run/docker.sock, so both paths lead to the same socket.
+docker_socket_paths := {"/var/run/docker.sock", "/run/docker.sock"}
 
 deny contains res if {
-	checkDockerSocket
-	msg := kubernetes.format(sprintf("%s '%s' should not specify '/var/run/docker.socker' in 'spec.template.volumes.hostPath.path'", [kubernetes.kind, kubernetes.name]))
+	some volume in kubernetes.volumes
+	path := volume.hostPath.path
+	path in docker_socket_paths
+	msg := kubernetes.format(sprintf("%s '%s' should not specify '%s' in 'spec.template.volumes.hostPath.path'", [kubernetes.kind, kubernetes.name, path]))
 	res := result.new(msg, input.spec)
 }
