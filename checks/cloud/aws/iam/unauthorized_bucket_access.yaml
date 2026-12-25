@@ -137,3 +137,47 @@ terraform:
           ]
         })
       }
+    - |-
+      resource "aws_iam_group" "bad_example" {
+        name = "bad_example"
+      }
+
+      resource "aws_iam_group_policy" "bad_example" {
+        name  = "bad_example"
+        group = aws_iam_group.bad_example.name
+        policy = jsonencode({
+          Version = "2012-10-17"
+          Statement = [
+            {
+              Effect = "Allow"
+              Action = [
+                "s3:Get*",
+                "s3:Put*"
+              ]
+              Resource = "*"
+            }
+          ]
+        })
+      }
+    - |-
+      resource "aws_iam_user" "bad_example" {
+        name = "bad_example"
+      }
+
+      resource "aws_iam_user_policy" "bad_example" {
+        name = "bad_example"
+        user = aws_iam_user.bad_example.name
+        policy = jsonencode({
+          Version = "2012-10-17"
+          Statement = [
+            {
+              Effect = "Allow"
+              Action = [
+                "s3:Get*",
+                "s3:Put*"
+              ]
+              Resource = "*"
+            }
+          ]
+        })
+      }

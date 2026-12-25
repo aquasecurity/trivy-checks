@@ -38,6 +38,62 @@ test_deny_role_policy_with_s3_get_and_put_wildcards_resource_list if {
 	count(r) == 1
 }
 
+test_deny_group_policy_with_s3_get_and_put_wildcards if {
+	groups := [{
+		"name": {"value": "group_with_get_and_put"},
+		"policies": [{"document": {"value": json.marshal({
+			"Version": "2012-10-17",
+			"Statement": [{
+				"Effect": "Allow",
+				"Action": ["s3:Get*", "s3:Put*"],
+				"Resource": ["*"],
+			}],
+		})}}],
+	}]
+
+	r := check.deny with input as {"aws": {"iam": {"groups": groups}}}
+	count(r) == 1
+}
+
+test_deny_user_policy_with_s3_get_and_put_wildcards if {
+	users := [{
+		"name": {"value": "user_with_get_and_put"},
+		"policies": [{"document": {"value": json.marshal({
+			"Version": "2012-10-17",
+			"Statement": [{
+				"Effect": "Allow",
+				"Action": ["s3:Get*", "s3:Put*"],
+				"Resource": ["*"],
+			}],
+		})}}],
+	}]
+
+	r := check.deny with input as {"aws": {"iam": {"users": users}}}
+	count(r) == 1
+}
+
+test_deny_attached_policy_reported_once if {
+	policy := {
+		"name": {"value": "attached_policy"},
+		"document": {"value": json.marshal({
+			"Version": "2012-10-17",
+			"Statement": [{
+				"Effect": "Allow",
+				"Action": ["s3:Get*", "s3:Put*"],
+				"Resource": ["*"],
+			}],
+		})},
+	}
+
+	r := check.deny with input as {"aws": {"iam": {
+		"policies": [policy],
+		"roles": [{"policies": [policy]}],
+		"groups": [{"policies": [policy]}],
+		"users": [{"policies": [policy]}],
+	}}}
+	count(r) == 1
+}
+
 test_allow_s3_get_and_put_wildcards_limited_resource_list if {
 	policies := [{
 		"name": {"value": "policy_with_get_and_put_limited_resource"},

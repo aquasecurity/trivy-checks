@@ -27,3 +27,15 @@ key_is_unused(key, days) if {
 }
 
 is_root_user(user) := user.name.value == "root"
+
+# Documents of all IAM policies, including those attached to roles, groups and users.
+# It is a set, so a policy attached to several principals is listed once.
+policy_documents contains policy.document if {
+	some policy in input.aws.iam.policies
+}
+
+policy_documents contains policy.document if {
+	some kind in ["roles", "groups", "users"]
+	some principal in input.aws.iam[kind]
+	some policy in principal.policies
+}
