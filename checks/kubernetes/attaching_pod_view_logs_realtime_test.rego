@@ -126,3 +126,96 @@ test_getting_shell_on_pods_no_verb_get if {
 
 	count(r) == 0
 }
+
+test_getting_shell_on_pods_core_api_group if {
+	r := deny with input as {
+		"apiVersion": "rbac.authorization.k8s.io/v1",
+		"kind": "Role",
+		"metadata": {
+			"namespace": "default",
+			"name": "pod-reader",
+		},
+		"rules": [
+			{
+				"apiGroups": [""],
+				"resources": ["pods/attach"],
+				"verbs": ["create"],
+			},
+			{
+				"apiGroups": [""],
+				"resources": ["pods"],
+				"verbs": ["get"],
+			},
+		],
+	}
+
+	count(r) == 1
+}
+
+test_getting_shell_on_pods_pods_rule_first if {
+	r := deny with input as {
+		"apiVersion": "rbac.authorization.k8s.io/v1",
+		"kind": "Role",
+		"metadata": {
+			"namespace": "default",
+			"name": "pod-reader",
+		},
+		"rules": [
+			{
+				"apiGroups": [""],
+				"resources": ["pods"],
+				"verbs": ["get"],
+			},
+			{
+				"apiGroups": [""],
+				"resources": ["pods/attach"],
+				"verbs": ["create"],
+			},
+		],
+	}
+
+	count(r) == 1
+}
+
+test_getting_shell_on_pods_single_rule if {
+	r := deny with input as {
+		"apiVersion": "rbac.authorization.k8s.io/v1",
+		"kind": "Role",
+		"metadata": {
+			"namespace": "default",
+			"name": "pod-reader",
+		},
+		"rules": [{
+			"apiGroups": [""],
+			"resources": ["pods", "pods/attach"],
+			"verbs": ["get", "create"],
+		}],
+	}
+
+	count(r) == 1
+}
+
+test_getting_shell_on_pods_other_api_group if {
+	r := deny with input as {
+		"apiVersion": "rbac.authorization.k8s.io/v1",
+		"kind": "Role",
+		"metadata": {
+			"namespace": "default",
+			"name": "pod-reader",
+		},
+		"rules": [
+			{
+				"apiGroups": ["example.com"],
+				"resources": ["pods/attach"],
+				"verbs": ["create"],
+			},
+			{
+				"apiGroups": ["example.com"],
+				"resources": ["pods"],
+				"verbs": ["get"],
+			},
+		],
+	}
+
+	count(r) == 0
+}

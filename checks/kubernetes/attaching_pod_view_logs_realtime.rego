@@ -25,16 +25,18 @@ import rego.v1
 
 readKinds := ["Role", "ClusterRole"]
 
+# pods and pods/attach are served by the core API group, which RBAC rules write as "".
+podAPIGroups := ["", "*"]
+
+# The two permissions may be granted by the same rule or by different rules in any order.
 attach_shell_on_pod contains ruleA if {
 	input.kind == readKinds[_]
-	some i, j
-	ruleA := input.rules[i]
-	ruleB := input.rules[j]
-	i < j
-	ruleA.apiGroups[_] == "*"
+	some ruleA in input.rules
+	some ruleB in input.rules
+	ruleA.apiGroups[_] == podAPIGroups[_]
 	ruleA.resources[_] == "pods/attach"
 	ruleA.verbs[_] == "create"
-	ruleB.apiGroups[_] == "*"
+	ruleB.apiGroups[_] == podAPIGroups[_]
 	ruleB.resources[_] == "pods"
 	ruleB.verbs[_] == "get"
 }
