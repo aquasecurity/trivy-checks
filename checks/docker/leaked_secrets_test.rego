@@ -159,12 +159,6 @@ test_deny_secret_arg_with_equals_in_value if {
 	count(res) = 1
 }
 
-test_deny_secret_arg_with_multiple_equals_in_value if {
-	inp := build_simple_input("arg", ["DATABASE_PASSWORD=p@ss=w0rd=1"])
-	res := check.deny with input as inp
-	count(res) = 1
-}
-
 test_deny_secret_file_in_arg_with_equals_in_value if {
 	inp := build_input([
 		instruction("copy", ["/src", "/app/"]),

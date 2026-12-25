@@ -103,7 +103,7 @@ split_args(arg) := [name, val] if {
 	idx := indexof(arg, "=")
 	idx > 0
 	name := substring(arg, 0, idx)
-	val := substring(arg, idx + 1, (count(arg) - idx) - 1)
+	val := substring(arg, idx + 1, -1)
 } else := [arg, ""]
 
 default_envs := {
