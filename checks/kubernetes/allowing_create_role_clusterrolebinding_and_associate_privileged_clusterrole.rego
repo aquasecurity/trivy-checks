@@ -25,20 +25,44 @@ import rego.v1
 
 readKinds := ["Role", "ClusterRole"]
 
-allowing_create_clusterrolebindings_binding_and_associate_cluster_role contains ruleA if {
+# resources of the same name in other API groups (e.g. CRDs) are not RBAC resources
+rbacAPIGroups := ["rbac.authorization.k8s.io", "*"]
+
+allowing_create_clusterrolebindings_binding_and_associate_cluster_role contains createRule if {
 	input.kind == readKinds[_]
-	some i, j
-	ruleA := input.rules[i]
-	ruleB := input.rules[j]
-	i < j
-	ruleA.apiGroups[_] == "rbac.authorization.k8s.io"
-	ruleA.resources[_] == "clusterrolebindings"
-	ruleA.verbs[_] == "create"
-	ruleA.apiGroups[_] == "rbac.authorization.k8s.io"
-	ruleB.resources[_] == "clusterroles"
-	ruleB.verbs[_] == "bind"
-	ruleB.resourceNames[_] == "*"
+
+	# both permissions can be granted by one rule or by two rules in any order
+	some createRule in input.rules
+	some bindRule in input.rules
+
+	createRule.apiGroups[_] == rbacAPIGroups[_]
+	createRule.resources[_] == "clusterrolebindings"
+	createRule.verbs[_] == "create"
+
+	# the name of a new object is not known during authorization,
+	# so a rule with resourceNames does not allow `create`
+	applies_to_all_names(createRule)
+
+	bindRule.apiGroups[_] == rbacAPIGroups[_]
+	bindRule.verbs[_] == "bind"
+	binds_privileged_role(bindRule)
 }
+
+binds_privileged_role(rule) if {
+	rule.resources[_] == "clusterroles"
+	applies_to_all_names(rule)
+}
+
+# cluster-admin is a default ClusterRole that allows every action on every resource,
+# so permission to bind only this role is enough to become a cluster admin.
+binds_privileged_role(rule) if {
+	rule.resources[_] == "clusterroles"
+	rule.resourceNames[_] == "cluster-admin"
+}
+
+# Wildcards are not supported in resourceNames, a rule applies to all objects
+# only if resourceNames is not set or empty.
+applies_to_all_names(rule) if object.get(rule, "resourceNames", []) in [[], null]
 
 deny contains res if {
 	badRule := allowing_create_clusterrolebindings_binding_and_associate_cluster_role[_]
