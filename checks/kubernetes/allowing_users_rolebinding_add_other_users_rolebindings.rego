@@ -25,10 +25,13 @@ import rego.v1
 
 readKinds := ["Role", "ClusterRole"]
 
+# rolebindings of other API groups (e.g. CRDs) are not RBAC resources
+readAPIGroups := ["rbac.authorization.k8s.io", "*"]
+
 allowing_users_rolebinding_add_other_users_their_rolebindings contains input.rules[ru] if {
 	some ru
 	input.kind == readKinds[_]
-	input.rules[ru].apiGroups[_] == "*"
+	input.rules[ru].apiGroups[_] == readAPIGroups[_]
 	input.rules[ru].resources[_] == "rolebindings"
 	input.rules[ru].verbs[_] in {"patch", "update"}
 }
