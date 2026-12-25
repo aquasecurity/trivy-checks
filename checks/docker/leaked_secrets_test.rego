@@ -153,6 +153,21 @@ test_allow_secret_key if {
 	}
 }
 
+test_deny_secret_arg_with_equals_in_value if {
+	inp := build_simple_input("arg", ["AWS_SECRET_ACCESS_KEY=dGVzdA=="])
+	res := check.deny with input as inp
+	count(res) = 1
+}
+
+test_deny_secret_file_in_arg_with_equals_in_value if {
+	inp := build_input([
+		instruction("copy", ["/src", "/app/"]),
+		instruction("arg", ["GOOGLE_APPLICATION_CREDENTIALS=./app/creds=v1.json"]),
+	])
+	res := check.deny with input as inp
+	count(res) = 1
+}
+
 instruction(cmd, val) := {
 	"Cmd": cmd,
 	"Value": val,
