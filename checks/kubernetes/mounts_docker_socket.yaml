@@ -70,3 +70,37 @@ kubernetes:
                   path: /run/docker.sock
                   type: Socket
                 name: test-volume
+    - |-
+      apiVersion: v1
+      kind: Pod
+      metadata:
+          name: node-agent
+      spec:
+          containers:
+              - command:
+                  - sleep
+                  - "600"
+                image: busybox
+                name: agent
+          volumes:
+              - hostPath:
+                  path: /run/containerd/containerd.sock
+                  type: Socket
+                name: test-volume
+    - |-
+      apiVersion: v1
+      kind: Pod
+      metadata:
+          name: node-agent
+      spec:
+          containers:
+              - command:
+                  - sleep
+                  - "600"
+                image: busybox
+                name: agent
+          volumes:
+              - hostPath:
+                  path: /run/crio/crio.sock
+                  type: Socket
+                name: test-volume
