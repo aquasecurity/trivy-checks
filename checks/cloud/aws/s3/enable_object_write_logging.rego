@@ -17,7 +17,7 @@
 #   provider: aws
 #   service: s3
 #   severity: LOW
-#   recommended_action: Enable Object-level logging for S3 buckets.
+#   recommended_action: Enable object-level write logging for S3 buckets on an active CloudTrail trail (enable_logging = true).
 #   frameworks:
 #     cis-aws-1.4:
 #       - "3.10"
@@ -34,20 +34,23 @@ import rego.v1
 
 deny contains res if {
 	some bucket in input.aws.s3.buckets
-	not has_read_logging(bucket)
+	not has_write_logging(bucket)
 	res := result.new(
 		"Bucket does not have object-level write logging enabled",
 		bucket,
 	)
 }
 
-has_read_logging(bucket) if {
-	some selector in input.aws.cloudtrail.trails[_].eventselectors
+has_write_logging(bucket) if {
+	some trail in input.aws.cloudtrail.trails
+	trail.islogging.value
+
+	some selector in trail.eventselectors
 	selector.readwritetype.value != "ReadOnly"
 
 	some dataresource in selector.dataresources
 	dataresource.type.value == "AWS::S3::Object"
 
 	some partial in dataresource.values
-	partial.value in {"arn:aws:s3", sprintf("arn:aws:s3:::%s/", [bucket.name.value])}
+	partial.value in {"arn:aws:s3", "arn:aws:s3:::", sprintf("arn:aws:s3:::%s/", [bucket.name.value])}
 }

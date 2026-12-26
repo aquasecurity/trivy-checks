@@ -1,5 +1,5 @@
 
-Enable Object-level logging for S3 buckets.
+Enable object-level read logging for S3 buckets on an active CloudTrail trail (enable_logging = true).
 
 ```hcl
 resource "aws_s3_bucket" "good_example" {
@@ -27,6 +27,21 @@ resource "aws_cloudtrail" "example" {
     data_resource {
       type   = "AWS::S3::Object"
       values = ["arn:aws:s3"]
+    }
+  }
+}
+```
+```hcl
+resource "aws_s3_bucket" "good_example" {
+  bucket = "my-bucket"
+}
+
+resource "aws_cloudtrail" "example" {
+  event_selector {
+    read_write_type = "ReadOnly"
+    data_resource {
+      type   = "AWS::S3::Object"
+      values = ["arn:aws:s3:::"]
     }
   }
 }
