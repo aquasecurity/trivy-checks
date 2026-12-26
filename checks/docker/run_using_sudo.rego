@@ -30,7 +30,7 @@ has_sudo(commands) if {
 	parts = split(commands, "&&")
 
 	instruction := parts[_]
-	regex.match(`^\s*sudo`, instruction)
+	regex.match(`^\s*sudo(\s|$|;|&|\|)`, instruction)
 }
 
 get_sudo contains run if {

@@ -87,3 +87,33 @@ test_basic_allowed if {
 
 	count(r) == 0
 }
+
+test_sudo_prefix_command_allowed if {
+	r := deny with input as {"Stages": [{"Name": "alpine:3.5", "Commands": [
+		{
+			"Cmd": "from",
+			"Value": ["alpine:3.5"],
+		},
+		{
+			"Cmd": "run",
+			"Value": ["sudoedit /etc/config"],
+		},
+	]}]}
+
+	count(r) == 0
+}
+
+test_sudo_followed_by_separator_denied if {
+	r := deny with input as {"Stages": [{"Name": "alpine:3.5", "Commands": [
+		{
+			"Cmd": "from",
+			"Value": ["alpine:3.5"],
+		},
+		{
+			"Cmd": "run",
+			"Value": ["sudo"],
+		},
+	]}]}
+
+	count(r) == 1
+}
