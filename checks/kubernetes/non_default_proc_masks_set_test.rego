@@ -67,3 +67,18 @@ test_proc_mount_is_set_in_ephemeral_container_denied if {
 
 	test.assert_equal_message("Pod 'hello-proc-mount' should not set 'spec.containers[*].securityContext.procMount', 'spec.initContainers[*].securityContext.procMount' or 'spec.ephemeralContainers[*].securityContext.procMount'", r)
 }
+
+test_default_proc_mount_allowed if {
+	r := deny with input as {
+		"apiVersion": "v1",
+		"kind": "Pod",
+		"metadata": {"name": "hello-proc-mount"},
+		"spec": {"containers": [{
+			"image": "busybox",
+			"name": "hello",
+			"securityContext": {"procMount": "Default"},
+		}]},
+	}
+
+	count(r) == 0
+}

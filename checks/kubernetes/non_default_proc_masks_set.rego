@@ -39,10 +39,10 @@ import data.lib.utils
 
 default failProcMount := false
 
-# failProcMountOpts is true if securityContext.procMount is set in any container
+# failProcMountOpts is true if securityContext.procMount is set to a non-default value in any container
 failProcMountOpts contains container if {
 	container := kubernetes.containers[_]
-	utils.has_key(container.securityContext, "procMount")
+	container.securityContext.procMount != "Default"
 }
 
 deny contains res if {
