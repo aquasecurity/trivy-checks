@@ -69,3 +69,18 @@ test_only_the_container_with_host_ports_is_reported if {
 	r[_].msg == "Container 'hello' of Pod 'hello-host-ports' should not set host ports, 'ports[*].hostPort'"
 	r[_].startline == 7
 }
+
+test_zero_host_port_allowed if {
+	r := deny with input as {
+		"apiVersion": "v1",
+		"kind": "Pod",
+		"metadata": {"name": "hello-host-ports"},
+		"spec": {"containers": [{
+			"name": "hello",
+			"image": "busybox",
+			"ports": [{"containerPort": 80, "hostPort": 0}],
+		}]},
+	}
+
+	count(r) == 0
+}
