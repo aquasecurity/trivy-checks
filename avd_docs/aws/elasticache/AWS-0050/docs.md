@@ -1,5 +1,5 @@
 
-Redis clusters should have a snapshot retention time to ensure that they are backed up and can be restored if required.
+Redis and Valkey clusters should have a snapshot retention time to ensure that they are backed up and can be restored if required.
 
 
 ### Impact

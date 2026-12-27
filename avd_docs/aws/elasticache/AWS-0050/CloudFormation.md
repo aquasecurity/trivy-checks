@@ -1,5 +1,5 @@
 
-Configure snapshot retention for redis cluster
+Configure snapshot retention for the cluster
 
 ```yaml
 Resources:

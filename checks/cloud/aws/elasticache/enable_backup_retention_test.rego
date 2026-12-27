@@ -44,3 +44,13 @@ test_deny_retention_limit_zero if {
 
 	test.assert_equal_message("Cluster snapshot retention is not enabled.", check.deny) with input as inp
 }
+
+test_deny_valkey_retention_limit_zero if {
+	inp := {"aws": {"elasticache": {"clusters": [{
+		"engine": {"value": "valkey"},
+		"nodetype": {"value": "cache.t3.micro"},
+		"snapshotretentionlimit": {"value": 0},
+	}]}}}
+
+	test.assert_equal_message("Cluster snapshot retention is not enabled.", check.deny) with input as inp
+}

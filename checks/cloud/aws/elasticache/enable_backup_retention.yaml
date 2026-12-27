@@ -29,6 +29,13 @@ cloudformation:
           Properties:
             Engine: redis
             CacheNodeType: cache.m3.medium
+    - |-
+      Resources:
+        BadExample:
+          Type: AWS::ElastiCache::CacheCluster
+          Properties:
+            Engine: valkey
+            CacheNodeType: cache.m3.medium
 terraform:
   links:
     - https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/elasticache_cluster#snapshot_retention_limit
@@ -53,5 +60,10 @@ terraform:
     - |-
       resource "aws_elasticache_cluster" "bad_example" {
         engine    = "redis"
+        node_type = "cache.m4.large"
+      }
+    - |-
+      resource "aws_elasticache_cluster" "bad_example" {
+        engine    = "valkey"
         node_type = "cache.m4.large"
       }

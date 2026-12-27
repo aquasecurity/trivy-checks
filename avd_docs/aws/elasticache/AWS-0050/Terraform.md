@@ -1,5 +1,5 @@
 
-Configure snapshot retention for redis cluster
+Configure snapshot retention for the cluster
 
 ```hcl
 resource "aws_elasticache_cluster" "good_example" {
