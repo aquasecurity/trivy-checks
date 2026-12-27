@@ -15,7 +15,7 @@
 #     - no-unspecified-memory-requests
 #     - kubernetes-no-unspecified-memory-requests
 #   severity: LOW
-#   recommended_action: "Set 'containers[].resources.requests.memory'."
+#   recommended_action: "Set 'containers[].resources.requests.memory', or 'spec.resources.requests.memory' for the whole pod (Kubernetes 1.34 and later)."
 #   input:
 #     selector:
 #     - type: kubernetes
@@ -46,7 +46,9 @@ getRequestsMemoryContainers contains container if {
 
 # getNoRequestsMemoryContainers returns all containers which have not set
 # resources.requests.memory. Ephemeral containers are skipped because they cannot set resources.
+# No container is returned if spec.resources.requests.memory is set for the whole pod.
 getNoRequestsMemoryContainers contains container if {
+	not kubernetes.has_pod_level_resource("requests", "memory")
 	container := kubernetes.containers[_]
 	not kubernetes.is_ephemeral_container(container)
 	not getRequestsMemoryContainers[container]

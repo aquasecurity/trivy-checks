@@ -16,6 +16,22 @@ kubernetes:
                 resources:
                   requests:
                     cpu: 250m
+        - |-
+          apiVersion: v1
+          kind: Pod
+          metadata:
+            name: hello-pod-level
+          spec:
+            resources:
+              requests:
+                cpu: 500m
+            containers:
+              - command:
+                  - sh
+                  - "-c"
+                  - echo 'Hello' && sleep 1h
+                image: busybox
+                name: hello
     bad:
         - |-
           apiVersion: v1

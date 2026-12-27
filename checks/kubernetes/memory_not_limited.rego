@@ -15,7 +15,7 @@
 #     - limit-memory
 #     - kubernetes-limit-memory
 #   severity: LOW
-#   recommended_action: "Set a limit value under 'containers[].resources.limits.memory'."
+#   recommended_action: "Set a limit value under 'containers[].resources.limits.memory', or 'spec.resources.limits.memory' for the whole pod (Kubernetes 1.34 and later)."
 #   input:
 #     selector:
 #     - type: kubernetes
@@ -46,7 +46,9 @@ getLimitsMemoryContainers contains container if {
 
 # getNoLimitsMemoryContainers returns all containers which have not set
 # resources.limits.memory. Ephemeral containers are skipped because they cannot set resources.
+# No container is returned if spec.resources.limits.memory is set for the whole pod.
 getNoLimitsMemoryContainers contains container if {
+	not kubernetes.has_pod_level_resource("limits", "memory")
 	container := kubernetes.containers[_]
 	not kubernetes.is_ephemeral_container(container)
 	not getLimitsMemoryContainers[container]

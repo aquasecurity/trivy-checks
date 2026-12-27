@@ -15,7 +15,7 @@
 #     - limit-cpu
 #     - kubernetes-limit-cpu
 #   severity: LOW
-#   recommended_action: "Set a limit value under 'containers[].resources.limits.cpu'."
+#   recommended_action: "Set a limit value under 'containers[].resources.limits.cpu', or 'spec.resources.limits.cpu' for the whole pod (Kubernetes 1.34 and later)."
 #   input:
 #     selector:
 #     - type: kubernetes
@@ -46,7 +46,9 @@ getLimitsCPUContainers contains container if {
 
 # getNoLimitsCPUContainers returns all containers which have not set
 # resources.limits.cpu. Ephemeral containers are skipped because they cannot set resources.
+# No container is returned if spec.resources.limits.cpu is set for the whole pod.
 getNoLimitsCPUContainers contains container if {
+	not kubernetes.has_pod_level_resource("limits", "cpu")
 	container := kubernetes.containers[_]
 	not kubernetes.is_ephemeral_container(container)
 	not getLimitsCPUContainers[container]

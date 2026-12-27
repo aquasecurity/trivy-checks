@@ -15,7 +15,7 @@
 #     - no-unspecified-cpu-requests
 #     - kubernetes-no-unspecified-cpu-requests
 #   severity: LOW
-#   recommended_action: "Set 'containers[].resources.requests.cpu'."
+#   recommended_action: "Set 'containers[].resources.requests.cpu', or 'spec.resources.requests.cpu' for the whole pod (Kubernetes 1.34 and later)."
 #   input:
 #     selector:
 #     - type: kubernetes
@@ -46,7 +46,9 @@ getRequestsCPUContainers contains container if {
 
 # getNoRequestsCPUContainers returns all containers which have not set
 # resources.requests.cpu. Ephemeral containers are skipped because they cannot set resources.
+# No container is returned if spec.resources.requests.cpu is set for the whole pod.
 getNoRequestsCPUContainers contains container if {
+	not kubernetes.has_pod_level_resource("requests", "cpu")
 	container := kubernetes.containers[_]
 	not kubernetes.is_ephemeral_container(container)
 	not getRequestsCPUContainers[container]
