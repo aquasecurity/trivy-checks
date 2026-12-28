@@ -187,3 +187,21 @@ test_tiller_generate_name_ignored_when_name_set if {
 
 	count(res) == 0
 }
+
+test_tiller_pod_deployed_by_generate_name if {
+	res := deny with input as {
+		"apiVersion": "v1",
+		"kind": "Pod",
+		"metadata": {"generateName": "tiller-"},
+		"spec": {"containers": [{
+			"name": "app",
+			"image": "nginx:1.27",
+		}]},
+	}
+
+	count(res) == 2
+	{r.msg | some r in res} == {
+		"container 'app' of pod 'tiller-' in 'default' namespace shouldn't have tiller deployed",
+		"container 'tiller-' of pod 'tiller-' in 'default' namespace shouldn't have tiller deployed",
+	}
+}

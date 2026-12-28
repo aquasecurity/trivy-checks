@@ -37,9 +37,13 @@ format(msg) := msg if {
 
 # A resource may set generateName instead of name. Without a value here, every
 # message that uses the name is undefined and the whole finding disappears.
-name := object.metadata.name
+name := resource_name(object)
 
-name := object.metadata.generateName if not object.metadata.name
+# resource_name returns metadata.name, falling back to metadata.generateName
+# when metadata.name is not set.
+resource_name(obj) := obj.metadata.name
+
+resource_name(obj) := obj.metadata.generateName if not obj.metadata.name
 
 default namespace := "default"
 

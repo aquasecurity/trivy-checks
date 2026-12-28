@@ -42,12 +42,7 @@ tillerDeployed contains pod if {
 }
 
 getName(output) := name if {
-	name := output.metadata.name
-}
-
-getName(output) := name if {
-	not output.metadata.name
-	name := output.metadata.generateName
+	name := kubernetes.resource_name(output)
 }
 
 getName(output) := name if {
@@ -56,13 +51,7 @@ getName(output) := name if {
 
 # Check for tiller by resource name
 checkMetadata(metadata) if {
-	contains(metadata.name, "tiller")
-}
-
-# A resource may set generateName instead of name
-checkMetadata(metadata) if {
-	not metadata.name
-	contains(metadata.generateName, "tiller")
+	contains(kubernetes.resource_name({"metadata": metadata}), "tiller")
 }
 
 # Check for tiller by app label
