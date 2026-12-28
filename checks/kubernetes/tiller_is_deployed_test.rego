@@ -153,3 +153,37 @@ test_tiller_is_not_deployed if {
 
 	count(res) == 0
 }
+
+test_tiller_deployed_by_generate_name if {
+	res := deny with input as {
+		"apiVersion": "batch/v1",
+		"kind": "Job",
+		"metadata": {"generateName": "tiller-"},
+		"spec": {"template": {"spec": {
+			"containers": [{
+				"name": "app",
+				"image": "nginx:1.27",
+			}],
+			"restartPolicy": "Never",
+		}}},
+	}
+
+	count(res) != 0
+}
+
+test_tiller_generate_name_ignored_when_name_set if {
+	res := deny with input as {
+		"apiVersion": "batch/v1",
+		"kind": "Job",
+		"metadata": {"name": "demo", "generateName": "tiller-"},
+		"spec": {"template": {"spec": {
+			"containers": [{
+				"name": "app",
+				"image": "nginx:1.27",
+			}],
+			"restartPolicy": "Never",
+		}}},
+	}
+
+	count(res) == 0
+}

@@ -574,3 +574,15 @@ test_scheduler_has_not_valid_container if {
 	}
 	not is_scheduler(scheduler_container)
 }
+
+test_name if {
+	name == "web" with input as {"kind": "Pod", "metadata": {"name": "web"}}
+}
+
+test_generate_name if {
+	name == "web-" with input as {"kind": "Pod", "metadata": {"generateName": "web-"}}
+}
+
+test_name_wins_over_generate_name if {
+	name == "web" with input as {"kind": "Pod", "metadata": {"name": "web", "generateName": "web-"}}
+}

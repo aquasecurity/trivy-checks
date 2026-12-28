@@ -35,7 +35,11 @@ format(msg) := msg if {
 	not is_gatekeeper
 }
 
+# A resource may set generateName instead of name. Without a value here, every
+# message that uses the name is undefined and the whole finding disappears.
 name := object.metadata.name
+
+name := object.metadata.generateName if not object.metadata.name
 
 default namespace := "default"
 

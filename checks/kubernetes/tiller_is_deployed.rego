@@ -46,12 +46,23 @@ getName(output) := name if {
 }
 
 getName(output) := name if {
+	not output.metadata.name
+	name := output.metadata.generateName
+}
+
+getName(output) := name if {
 	name := output.name
 }
 
 # Check for tiller by resource name
 checkMetadata(metadata) if {
 	contains(metadata.name, "tiller")
+}
+
+# A resource may set generateName instead of name
+checkMetadata(metadata) if {
+	not metadata.name
+	contains(metadata.generateName, "tiller")
 }
 
 # Check for tiller by app label
