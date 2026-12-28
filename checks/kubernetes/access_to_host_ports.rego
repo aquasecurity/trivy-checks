@@ -43,7 +43,7 @@ allowed_host_ports := set()
 # host ports not included in the allowed host port list
 getContainersWithDisallowedHostPorts contains container if {
 	container := kubernetes.containers[_]
-	set_host_ports := {port | port := container.ports[_].hostPort}
+	set_host_ports := {port | port := container.ports[_].hostPort; port != 0}
 	host_ports_not_allowed := set_host_ports - allowed_host_ports
 	count(host_ports_not_allowed) > 0
 }
