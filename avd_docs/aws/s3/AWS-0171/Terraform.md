@@ -1,5 +1,5 @@
 
-Enable object-level write logging for S3 buckets on an active CloudTrail trail (enable_logging = true).
+Enable object-level write logging for S3 buckets on an active CloudTrail trail.
 
 ```hcl
 resource "aws_s3_bucket" "good_example" {

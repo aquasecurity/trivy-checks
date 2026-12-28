@@ -17,7 +17,7 @@
 #   provider: aws
 #   service: s3
 #   severity: LOW
-#   recommended_action: Enable object-level read logging for S3 buckets on an active CloudTrail trail (enable_logging = true).
+#   recommended_action: Enable object-level read logging for S3 buckets on an active CloudTrail trail.
 #   frameworks:
 #     cis-aws-1.4:
 #       - "3.11"
