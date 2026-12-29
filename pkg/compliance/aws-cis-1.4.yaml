@@ -42,16 +42,14 @@ spec:
     - id: AWS-0143
     severity: LOW
   - id: "1.16"
-    name: no-policy-wildcards
+    name: no-policy-wildcards (Manual)
     description: IAM policy should avoid use of wildcards and instead apply the principle of least privilege
-    checks:
-    - id: AWS-0057
+    checks: null
     severity: HIGH
   - id: "1.17"
-    name: require-support-role
+    name: require-support-role (Manual)
     description: Missing IAM Role to allow authorized users to manage incidents with AWS Support.
-    checks:
-    - id: AWS-0169
+    checks: null
     severity: LOW
   - id: "1.19"
     name: remove-expired-certificates
@@ -60,10 +58,9 @@ spec:
     - id: AWS-0168
     severity: LOW
   - id: "1.20"
-    name: enable-access-analyzer
+    name: enable-access-analyzer (Manual)
     description: Enable IAM Access analyzer for IAM policies about all resources in each region.
-    checks:
-    - id: AWS-0175
+    checks: null
     severity: LOW
   - id: "1.4"
     name: enforce-user-mfa

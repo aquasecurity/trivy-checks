@@ -49,7 +49,7 @@ spec:
       description: 'Controls whether container applications can run with root privileges or with root group membership'
       id: '1.6'
       checks:
-        - id: KSV-0029
+        - id: KSV-0116
       severity: 'LOW'
     - name: Restricts escalation to root privileges
       description: 'Control check restrictions escalation to root privileges'

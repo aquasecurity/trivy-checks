@@ -25,9 +25,6 @@
 #   severity: LOW
 #   deprecated: true
 #   recommended_action: Enable IAM Access analyzer across all regions.
-#   frameworks:
-#     cis-aws-1.4:
-#       - "1.20"
 #   input:
 #     selector:
 #       - type: cloud

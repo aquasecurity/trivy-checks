@@ -19,11 +19,6 @@
 #   severity: HIGH
 #   deprecated: true
 #   recommended_action: Specify the exact permissions required, and to which resources they should apply instead of using wildcards.
-#   frameworks:
-#     default:
-#       - null
-#     cis-aws-1.4:
-#       - "1.16"
 #   input:
 #     selector:
 #       - type: cloud
