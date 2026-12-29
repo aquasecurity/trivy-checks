@@ -63,3 +63,42 @@ test_CPU_requests_not_specified_ephemeral_container_skipped if {
 
 	test.assert_equal_message("Container 'hello' of Pod 'hello-cpu-request' should set 'resources.requests.cpu'", r)
 }
+
+test_CPU_requests_not_specified_pod_level_allowed if {
+	spec := {
+		"resources": {"requests": {"cpu": "500m"}},
+		"containers": [{
+			"image": "busybox",
+			"name": "hello",
+		}],
+		"initContainers": [{
+			"image": "busybox",
+			"name": "init",
+		}],
+	}
+
+	every obj in [
+		{"apiVersion": "v1", "kind": "Pod", "metadata": {"name": "hello"}, "spec": spec},
+		{"apiVersion": "apps/v1", "kind": "Deployment", "metadata": {"name": "hello"}, "spec": {"template": {"spec": spec}}},
+		{"apiVersion": "batch/v1", "kind": "CronJob", "metadata": {"name": "hello"}, "spec": {"jobTemplate": {"spec": {"template": {"spec": spec}}}}},
+	] {
+		test.assert_empty(deny) with input as obj
+	}
+}
+
+test_CPU_requests_not_specified_other_pod_level_value_denied if {
+	r := deny with input as {
+		"apiVersion": "v1",
+		"kind": "Pod",
+		"metadata": {"name": "hello"},
+		"spec": {
+			"resources": {"requests": {"memory": "128Mi"}},
+			"containers": [{
+				"image": "busybox",
+				"name": "hello",
+			}],
+		},
+	}
+
+	test.assert_equal_message("Container 'hello' of Pod 'hello' should set 'resources.requests.cpu'", r)
+}

@@ -275,6 +275,18 @@ test_is_ephemeral_container if {
 	ephemeral == {"debugger"}
 }
 
+test_has_pod_level_resource if {
+	spec := {"resources": {"limits": {"cpu": "1"}}}
+	pod := {"apiVersion": "v1", "kind": "Pod", "spec": spec}
+	deployment := {"apiVersion": "apps/v1", "kind": "Deployment", "spec": {"template": {"spec": spec}}}
+
+	every obj in [pod, deployment] {
+		has_pod_level_resource("limits", "cpu") with input as obj
+		not has_pod_level_resource("limits", "memory") with input as obj
+		not has_pod_level_resource("requests", "cpu") with input as obj
+	}
+}
+
 test_containers if {
 	test_containers := containers with input as {
 		"apiVersion": "v1",

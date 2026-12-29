@@ -10,6 +10,7 @@ package lib.kubernetes
 import rego.v1
 
 import data.lib.k8s_sec_context
+import data.lib.utils
 
 default is_gatekeeper := false
 
@@ -130,6 +131,13 @@ is_ephemeral_container(container) if {
 	some pod in pods
 	some ephemeral in pod.spec.ephemeralContainers
 	ephemeral.name == container.name
+}
+
+# has_pod_level_resource checks whether spec.resources of the pod sets the value for all of its containers,
+# for example has_pod_level_resource("limits", "cpu").
+has_pod_level_resource(type, resource) if {
+	some pod in pods
+	utils.has_key(pod.spec.resources[type], resource)
 }
 
 pods contains pod if {
