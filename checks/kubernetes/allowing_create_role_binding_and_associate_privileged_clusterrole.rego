@@ -25,23 +25,31 @@ import rego.v1
 
 readKinds := ["Role", "ClusterRole"]
 
+# resources of the same name in other API groups (e.g. CRDs) are not RBAC resources
+rbacAPIGroups := ["rbac.authorization.k8s.io", "*"]
+
 readroles := ["clusterroles", "roles"]
 
-allowing_create_role_binding_and_associate_cluster_role contains ruleA if {
+allowing_create_role_binding_and_associate_cluster_role contains createRule if {
 	input.kind == readKinds[_]
-	some i, j
-	ruleA := input.rules[i]
-	ruleB := input.rules[j]
-	i < j
-	ruleA.apiGroups[_] == "rbac.authorization.k8s.io"
-	ruleA.resources[_] == "rolebindings"
-	ruleA.verbs[_] == "create"
 
-	ruleB.apiGroups[_] == "rbac.authorization.k8s.io"
-	ruleB.resources[_] == ["clusterroles", "roles"][_]
-	ruleB.verbs[_] == "bind"
-	ruleB.resourceNames[_] == "*"
+	# both permissions can be granted by one rule or by two rules in any order
+	some createRule in input.rules
+	some bindRule in input.rules
+
+	createRule.apiGroups[_] == rbacAPIGroups[_]
+	createRule.resources[_] == "rolebindings"
+	createRule.verbs[_] == "create"
+
+	bindRule.apiGroups[_] == rbacAPIGroups[_]
+	bindRule.resources[_] == readroles[_]
+	bindRule.verbs[_] == "bind"
+	applies_to_all_names(bindRule)
 }
+
+# Wildcards are not supported in resourceNames, a rule applies to all objects
+# only if resourceNames is not set or empty.
+applies_to_all_names(rule) if object.get(rule, "resourceNames", []) in [[], null]
 
 deny contains res if {
 	badRule := allowing_create_role_binding_and_associate_cluster_role[_]
