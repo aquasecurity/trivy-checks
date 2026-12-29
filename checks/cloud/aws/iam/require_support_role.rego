@@ -20,9 +20,6 @@
 #   severity: LOW
 #   deprecated: true
 #   recommended_action: Create an IAM role with the necessary permissions to manage incidents with AWS Support.
-#   frameworks:
-#     cis-aws-1.4:
-#       - "1.17"
 #   input:
 #     selector:
 #       - type: cloud
