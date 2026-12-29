@@ -30,6 +30,20 @@ terraform:
           }
         }
       }
+    - |-
+      resource "aws_s3_bucket" "good_example" {
+        bucket = "my-bucket"
+      }
+
+      resource "aws_cloudtrail" "example" {
+        event_selector {
+          read_write_type = "ReadOnly"
+          data_resource {
+            type   = "AWS::S3::Object"
+            values = ["arn:aws:s3:::"]
+          }
+        }
+      }
   bad:
     - |-
       resource "aws_s3_bucket" "bad_example" {
@@ -74,6 +88,22 @@ terraform:
           data_resource {
             type   = "AWS::S3::Object"
             values = ["arn:aws:s3:::my-bucket"] # missing slash
+          }
+        }
+      }
+    - |-
+      resource "aws_s3_bucket" "bad_example" {
+        bucket = "my-bucket"
+      }
+
+      resource "aws_cloudtrail" "example" {
+        enable_logging = false
+
+        event_selector {
+          read_write_type = "All"
+          data_resource {
+            type   = "AWS::S3::Object"
+            values = ["arn:aws:s3"]
           }
         }
       }
