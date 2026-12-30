@@ -23,7 +23,7 @@ test_proc_mount_is_set_denied if {
 	}
 
 	count(r) == 1
-	r[_].msg == "Pod 'hello-proc-mount' should not set 'spec.containers[*].securityContext.procMount', 'spec.initContainers[*].securityContext.procMount' or 'spec.ephemeralContainers[*].securityContext.procMount'"
+	r[_].msg == "Pod 'hello-proc-mount' should not set 'spec.containers[*].securityContext.procMount', 'spec.initContainers[*].securityContext.procMount' or 'spec.ephemeralContainers[*].securityContext.procMount' to a non-default value"
 }
 
 test_proc_mount_is_not_set_allowed if {
@@ -65,7 +65,7 @@ test_proc_mount_is_set_in_ephemeral_container_denied if {
 		},
 	}
 
-	test.assert_equal_message("Pod 'hello-proc-mount' should not set 'spec.containers[*].securityContext.procMount', 'spec.initContainers[*].securityContext.procMount' or 'spec.ephemeralContainers[*].securityContext.procMount'", r)
+	test.assert_equal_message("Pod 'hello-proc-mount' should not set 'spec.containers[*].securityContext.procMount', 'spec.initContainers[*].securityContext.procMount' or 'spec.ephemeralContainers[*].securityContext.procMount' to a non-default value", r)
 }
 
 test_default_proc_mount_allowed if {

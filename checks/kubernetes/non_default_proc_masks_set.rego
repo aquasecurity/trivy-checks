@@ -15,7 +15,7 @@
 #     - no-custom-proc-mask
 #     - kubernetes-no-custom-proc-mask
 #   severity: MEDIUM
-#   recommended_action: "Do not set spec.containers[*].securityContext.procMount, spec.initContainers[*].securityContext.procMount and spec.ephemeralContainers[*].securityContext.procMount."
+#   recommended_action: "Do not set spec.containers[*].securityContext.procMount, spec.initContainers[*].securityContext.procMount and spec.ephemeralContainers[*].securityContext.procMount to a non-default value."
 #   input:
 #     selector:
 #     - type: kubernetes
@@ -35,7 +35,6 @@ package builtin.kubernetes.KSV027
 import rego.v1
 
 import data.lib.kubernetes
-import data.lib.utils
 
 default failProcMount := false
 
@@ -47,6 +46,6 @@ failProcMountOpts contains container if {
 
 deny contains res if {
 	output := failProcMountOpts[_]
-	msg := kubernetes.format(sprintf("%s '%s' should not set 'spec.containers[*].securityContext.procMount', 'spec.initContainers[*].securityContext.procMount' or 'spec.ephemeralContainers[*].securityContext.procMount'", [kubernetes.kind, kubernetes.name]))
+	msg := kubernetes.format(sprintf("%s '%s' should not set 'spec.containers[*].securityContext.procMount', 'spec.initContainers[*].securityContext.procMount' or 'spec.ephemeralContainers[*].securityContext.procMount' to a non-default value", [kubernetes.kind, kubernetes.name]))
 	res := result.new(msg, output)
 }
