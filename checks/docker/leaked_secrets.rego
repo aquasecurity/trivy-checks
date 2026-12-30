@@ -158,7 +158,7 @@ env_prefixes := {
 
 is_secret_env(str) if {
 	some prefix in env_prefixes
-	trim_left(str, prefix) in envs
+	trim_prefix(str, prefix) in envs
 }
 
 secret_file_envs := {

@@ -31,6 +31,19 @@ test_deny_secret_arg_with_prefix if {
 	count(res) = 1
 }
 
+# AZURE_CLIENT_ID starts with a letter that is also in the prefix
+test_deny_secret_arg_with_react_prefix if {
+	inp := build_simple_input("arg", ["REACT_APP_AZURE_CLIENT_ID"])
+	res := check.deny with input as inp
+	count(res) = 1
+}
+
+test_deny_custom_secret_env_with_prefix if {
+	inp := build_simple_input("env", ["REACT_APP_ACME_LICENSE", "test", "="])
+	res := check.deny with input as inp with data.ds031.included_envs as ["ACME_LICENSE"]
+	count(res) = 1
+}
+
 test_deny_multiply_args_in_same_line if {
 	inp := build_simple_input("arg", ["FOO=test", "GITHUB_TOKEN"])
 	res := check.deny with input as inp
