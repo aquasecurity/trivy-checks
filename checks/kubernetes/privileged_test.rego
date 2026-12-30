@@ -84,3 +84,21 @@ test_privileged_is_true_in_ephemeral_container_denied if {
 
 	test.assert_equal_message("Container 'debugger' of Pod 'hello-privileged' should set 'securityContext.privileged' to false", r)
 }
+
+test_privileged_generate_name_job_denied if {
+	r := deny with input as {
+		"apiVersion": "batch/v1",
+		"kind": "Job",
+		"metadata": {"generateName": "demo-"},
+		"spec": {"template": {"spec": {
+			"containers": [{
+				"name": "app",
+				"image": "nginx:1.27",
+				"securityContext": {"privileged": true},
+			}],
+			"restartPolicy": "Never",
+		}}},
+	}
+
+	test.assert_equal_message("Container 'app' of Job 'demo-' should set 'securityContext.privileged' to false", r)
+}

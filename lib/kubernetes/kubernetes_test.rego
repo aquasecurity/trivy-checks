@@ -586,3 +586,27 @@ test_scheduler_has_not_valid_container if {
 	}
 	not is_scheduler(scheduler_container)
 }
+
+test_name if {
+	name == "web" with input as {"kind": "Pod", "metadata": {"name": "web"}}
+}
+
+test_generate_name if {
+	name == "web-" with input as {"kind": "Pod", "metadata": {"generateName": "web-"}}
+}
+
+test_name_wins_over_generate_name if {
+	name == "web" with input as {"kind": "Pod", "metadata": {"name": "web", "generateName": "web-"}}
+}
+
+test_empty_name_falls_back_to_generate_name if {
+	name == "web-" with input as {"kind": "Pod", "metadata": {"name": "", "generateName": "web-"}}
+}
+
+test_null_name_falls_back_to_generate_name if {
+	name == "web-" with input as {"kind": "Pod", "metadata": {"name": null, "generateName": "web-"}}
+}
+
+test_missing_name_and_generate_name if {
+	name == "" with input as {"kind": "Pod", "metadata": {}}
+}
