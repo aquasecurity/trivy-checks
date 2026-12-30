@@ -35,10 +35,12 @@ package builtin.google.iam.google0079
 
 import rego.v1
 
+required_log_types := {"ADMIN_READ", "DATA_WRITE", "DATA_READ"}
+
 deny contains res if {
 	project := input.google.iam.projects[_]
 	isManaged(project)
-	not has_audit_confgis(project)
+	not has_audit_configs(project)
 
 	res := result.new(
 		"Project should have audit logging configured for security compliance.",
@@ -46,12 +48,25 @@ deny contains res if {
 	)
 }
 
-has_audit_confgis(project) if count(project.auditconfigs) > 0
+has_audit_configs(project) if count(project.auditconfigs) > 0
+
+# Checks within the same iam.Project; Trivy places standalone audit configs without a google_project block on separate unmanaged projects.
+has_all_services_config(project) if {
+	some audit_config in project.auditconfigs
+	isManaged(audit_config)
+	audit_config.service.value == "allServices"
+}
+
+is_override_covered_by_all_services(project, audit_config) if {
+	audit_config.service.value != "allServices"
+	has_all_services_config(project)
+}
 
 deny contains res if {
 	project := input.google.iam.projects[_]
 	audit_config := project.auditconfigs[_]
 	isManaged(project)
+	not has_all_services_config(project)
 
 	audit_config.service.value != "allServices"
 
@@ -65,8 +80,8 @@ deny contains res if {
 	project := input.google.iam.projects[_]
 	audit_config := project.auditconfigs[_]
 	isManaged(audit_config)
+	not is_override_covered_by_all_services(project, audit_config)
 
-	required_log_types := {"ADMIN_READ", "DATA_WRITE", "DATA_READ"}
 	configured_log_types := {log_config.logtype.value | log_config := audit_config.auditlogconfigs[_]}
 
 	missing_types := required_log_types - configured_log_types
