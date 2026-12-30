@@ -37,6 +37,38 @@ resource "google_project_iam_audit_config" "config" {
   }
 }
 ```
+```hcl
+resource "google_project" "test" {
+  name       = "My Project"
+  project_id = "your-project-id"
+}
+
+resource "google_project_iam_audit_config" "all" {
+  project = google_project.test.project_id
+  service = "allServices"
+  audit_log_config {
+    log_type = "ADMIN_READ"
+  }
+  audit_log_config {
+    log_type = "DATA_READ"
+  }
+  audit_log_config {
+    log_type = "DATA_WRITE"
+  }
+}
+
+# Per-service override with exemptions alongside allServices
+resource "google_project_iam_audit_config" "storage" {
+  project = google_project.test.project_id
+  service = "storage.googleapis.com"
+  audit_log_config {
+    log_type = "DATA_READ"
+    exempted_members = [
+      "serviceAccount:backup-reader@project.iam.gserviceaccount.com",
+    ]
+  }
+}
+```
 
 #### Remediation Links
  - https://registry.terraform.io/providers/hashicorp/google/latest/docs/resources/google_project_iam#google_project_iam_audit_config
