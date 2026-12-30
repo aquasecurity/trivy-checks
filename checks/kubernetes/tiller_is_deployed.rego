@@ -35,18 +35,12 @@ tillerDeployed contains container if {
 	contains(container.image, "tiller")
 }
 
-# Get all pods and check each metadata for tiller
-tillerDeployed contains pod if {
+# Get all pods and check each metadata for tiller.
+# If the resource metadata matches, its containers are already reported.
+tillerPods contains pod if {
+	not checkMetadata(input.metadata)
 	pod := kubernetes.pods[_]
 	checkMetadata(pod.metadata)
-}
-
-getName(output) := name if {
-	name := output.metadata.name
-}
-
-getName(output) := name if {
-	name := output.name
 }
 
 # Check for tiller by resource name
@@ -66,6 +60,12 @@ checkMetadata(metadata) if {
 
 deny contains res if {
 	output := tillerDeployed[_]
-	msg := kubernetes.format(sprintf("container '%s' of %s '%s' in '%s' namespace shouldn't have tiller deployed", [getName(output), lower(kubernetes.kind), kubernetes.name, kubernetes.namespace]))
+	msg := kubernetes.format(sprintf("container '%s' of %s '%s' in '%s' namespace shouldn't have tiller deployed", [output.name, lower(kubernetes.kind), kubernetes.name, kubernetes.namespace]))
+	res := result.new(msg, output)
+}
+
+deny contains res if {
+	output := tillerPods[_]
+	msg := kubernetes.format(sprintf("%s '%s' in '%s' namespace shouldn't have tiller deployed", [lower(kubernetes.kind), kubernetes.name, kubernetes.namespace]))
 	res := result.new(msg, output)
 }
