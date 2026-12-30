@@ -34,7 +34,7 @@ is_workdir_in_sysdirs contains output if {
 
 	trimmed := trim(arg, "\"")
 	sysdir := sysdirs[_]
-	startswith(concat("/", [trimmed, ""]), sysdir)
+	startswith(concat("", [trimmed, "/"]), sysdir)
 	output := {
 		"cmd": workdir,
 		"arg": arg,

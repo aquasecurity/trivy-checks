@@ -11,3 +11,8 @@ dockerfile:
       COPY process.py /app/process.py
       WORKDIR /dev/shm
       CMD ["python", "/app/process.py"]
+    - |-
+      FROM python:3.13-slim
+      COPY process.py /app/process.py
+      WORKDIR /proc
+      CMD ["python", "/app/process.py"]
