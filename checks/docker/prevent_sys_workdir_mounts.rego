@@ -33,7 +33,8 @@ is_workdir_in_sysdirs contains output if {
 	arg := workdir.Value[0]
 
 	trimmed := trim(arg, "\"")
-	startswith(trimmed, sysdirs[_])
+	sysdir := sysdirs[_]
+	startswith(concat("", [trimmed, "/"]), sysdir)
 	output := {
 		"cmd": workdir,
 		"arg": arg,

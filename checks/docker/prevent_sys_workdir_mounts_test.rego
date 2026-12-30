@@ -110,3 +110,10 @@ test_absolute_work_dir_with_quotes_with_sys_dir_denied if {
 	count(r) == 1
 	r[_].msg == "WORKDIR path '\"/proc/self/fd/1\"' should not mount system directories"
 }
+
+test_exact_system_directories_denied if {
+	every path in {"/proc", "/boot", "/dev", "/initrd", "/lost+found"} {
+		r := deny with input as {"Stages": [{"Name": "alpine", "Commands": [{"Cmd": "workdir", "Value": [path]}]}]}
+		count(r) == 1
+	}
+}
