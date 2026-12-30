@@ -188,6 +188,60 @@ test_tiller_generate_name_ignored_when_name_set if {
 	count(res) == 0
 }
 
+test_tiller_empty_name_falls_back_to_generate_name if {
+	res := deny with input as {
+		"apiVersion": "batch/v1",
+		"kind": "Job",
+		"metadata": {"name": "", "generateName": "tiller-"},
+		"spec": {"template": {"spec": {
+			"containers": [{
+				"name": "app",
+				"image": "nginx:1.27",
+			}],
+			"restartPolicy": "Never",
+		}}},
+	}
+
+	count(res) != 0
+}
+
+test_tiller_null_name_falls_back_to_generate_name if {
+	res := deny with input as {
+		"apiVersion": "batch/v1",
+		"kind": "Job",
+		"metadata": {"name": null, "generateName": "tiller-"},
+		"spec": {"template": {"spec": {
+			"containers": [{
+				"name": "app",
+				"image": "nginx:1.27",
+			}],
+			"restartPolicy": "Never",
+		}}},
+	}
+
+	count(res) != 0
+}
+
+test_tiller_image_reported_when_metadata_name_missing if {
+	res := deny with input as {
+		"apiVersion": "batch/v1",
+		"kind": "Job",
+		"metadata": {},
+		"spec": {"template": {"spec": {
+			"containers": [{
+				"name": "carts-db",
+				"image": "tiller",
+			}],
+			"restartPolicy": "Never",
+		}}},
+	}
+
+	count(res) == 1
+	{r.msg | some r in res} == {
+		"container 'carts-db' of job '' in 'default' namespace shouldn't have tiller deployed",
+	}
+}
+
 test_tiller_pod_deployed_by_generate_name if {
 	res := deny with input as {
 		"apiVersion": "v1",

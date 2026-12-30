@@ -35,15 +35,19 @@ format(msg) := msg if {
 	not is_gatekeeper
 }
 
-# A resource may set generateName instead of name. Without a value here, every
-# message that uses the name is undefined and the whole finding disappears.
+# A resource may set generateName instead of name. An empty or null name is not
+# a name: `not` only matches undefined and false, so it does not fall back.
+# When both are missing, name is "" so a finding that prints it still fires.
+default name := ""
+
 name := resource_name(object)
 
-# resource_name returns metadata.name, falling back to metadata.generateName
-# when metadata.name is not set.
-resource_name(obj) := obj.metadata.name
-
-resource_name(obj) := obj.metadata.generateName if not obj.metadata.name
+# resource_name returns metadata.name when it is set to something other than
+# "" or null, and otherwise metadata.generateName.
+resource_name(obj) := name if {
+	name := obj.metadata.name
+	not name in {"", null}
+} else := obj.metadata.generateName
 
 default namespace := "default"
 
