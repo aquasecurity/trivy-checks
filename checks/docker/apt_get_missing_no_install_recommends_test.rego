@@ -119,3 +119,45 @@ test_flags_after_pkgs_allowed if {
 	]}]}
 	count(r) == 0
 }
+
+run_input(cmd) := {"Stages": [{"Name": "debian:12", "Commands": [
+	{
+		"Cmd": "from",
+		"Value": ["debian:12"],
+	},
+	{
+		"Cmd": "run",
+		"Value": [cmd],
+	},
+]}]}
+
+# options with a value (-o key=value) before or after install are skipped,
+# and every apt-get install in a command chain is checked
+test_option_values_and_chains_denied if {
+	every cmd in [
+		"apt-get -o Acquire::Retries=3 install -y curl",
+		"apt-get --option=Acquire::Retries=3 install -y curl",
+		"apt-get install -o Dpkg::Options::=--force-confold -y curl",
+		"apt-get update && apt-get install -y --no-install-recommends curl && apt-get install -y wget",
+		"sudo apt-get install -y curl",
+		"/usr/bin/apt-get install -y curl",
+	] {
+		r := deny with input as run_input(cmd)
+		count(r) == 1
+	}
+}
+
+test_flag_after_option_values_and_packages_allowed if {
+	every cmd in [
+		"apt-get -o Acquire::Retries=3 install --no-install-recommends curl",
+		"apt-get install -y -o Dpkg::Options::=--force-confold --no-install-recommends curl",
+		"apt-get install -t bookworm-backports --no-install-recommends curl",
+		"apt-get install ${PACKAGES} --no-install-recommends",
+		"apt-get -o APT::Install-Recommends=false install -y curl",
+		"apt-get --option=APT::Install-Recommends=false install -y curl",
+		"apt-get update && apt-get upgrade -y",
+	] {
+		r := deny with input as run_input(cmd)
+		count(r) == 0
+	}
+}

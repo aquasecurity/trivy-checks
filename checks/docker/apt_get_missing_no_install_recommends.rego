@@ -24,76 +24,66 @@ package builtin.dockerfile.DS029
 
 import rego.v1
 
+import data.lib.cmdutil
 import data.lib.docker
 
 deny contains res if {
-	output := get_apt_get[_]
-	msg := sprintf("'--no-install-recommends' flag is missed: '%s'", [output.arg])
-	res := result.new(msg, output.cmd)
+	some run in docker.run
+	arg := cmdutil.to_command_string(run.Value)
+	some tokens in sh.parse_commands(arg)
+	args := apt_get_args(tokens)
+	positional(args)[0] == "install"
+	not skips_recommends(args)
+	msg := sprintf("'--no-install-recommends' flag is missed: '%s'", [arg])
+	res := result.new(msg, run)
 }
 
-get_apt_get contains output if {
-	run = docker.run[_]
-
-	count(run.Value) == 1
-	arg := run.Value[0]
-
-	is_apt_get(arg)
-
-	not includes_no_install_recommends(arg)
-
-	output := {
-		"arg": arg,
-		"cmd": run,
-	}
+# apt_get_args returns the arguments after apt-get, also when it is run with sudo
+# or by its path (/usr/bin/apt-get)
+apt_get_args(tokens) := array.slice(tokens, 1, count(tokens)) if {
+	is_apt_get(tokens[0])
 }
 
-# checking json array
-get_apt_get contains output if {
-	run = docker.run[_]
-
-	count(run.Value) > 1
-
-	arg := concat(" ", run.Value)
-
-	is_apt_get(arg)
-
-	not includes_no_install_recommends(arg)
-
-	output := {
-		"arg": arg,
-		"cmd": run,
-	}
+apt_get_args(tokens) := array.slice(tokens, 2, count(tokens)) if {
+	tokens[0] == "sudo"
+	is_apt_get(tokens[1])
 }
 
-is_apt_get(command) if {
-	regex.match("apt-get (-(-)?[a-zA-Z]+ *)*install(-(-)?[a-zA-Z]+ *)*", command)
+is_apt_get(token) if token == "apt-get"
+
+is_apt_get(token) if endswith(token, "/apt-get")
+
+# options that take their value as the next argument, as in -o Dpkg::Options::=--force-confold
+options_with_value := {"-o", "--option", "-c", "--config-file", "-t", "--target-release", "-a", "--host-architecture"}
+
+is_option_value(args, i) if {
+	i > 0
+	args[i - 1] in options_with_value
 }
 
-no_install_flag := `--no-install-recommends`
+positional(args) := [arg |
+	some i, arg in args
+	not startswith(arg, "-")
+	not is_option_value(args, i)
+]
 
-optional_not_related_flags := `\s*(-(-)?[a-zA-Z]+\s*)*`
-
-# https://www.debian.org/doc/debian-policy/ch-controlfields.html#s-f-source
-# https://www.debian.org/doc/debian-policy/ch-controlfields.html#version
-pkgs := `([a-z\d][a-z\d+\-.]+(?:=[\w.+\-~:]+)?\s*)*`
-
-combined_flags := sprintf(`%s%s%s`, [optional_not_related_flags, no_install_flag, optional_not_related_flags])
-
-# flags before command
-includes_no_install_recommends(command) if {
-	install_regexp := sprintf(`apt-get%sinstall`, [combined_flags])
-	regex.match(install_regexp, command)
+skips_recommends(args) if {
+	some i, arg in args
+	not is_option_value(args, i)
+	arg == "--no-install-recommends"
 }
 
-# flags behind command
-includes_no_install_recommends(command) if {
-	install_regexp := sprintf(`apt-get%sinstall%s`, [optional_not_related_flags, combined_flags])
-	regex.match(install_regexp, command)
+# a configuration option that turns off APT::Install-Recommends has the same effect
+skips_recommends(args) if {
+	some i, arg in args
+	is_option_value(args, i)
+	no_recommends_option(arg)
 }
 
-# flags after pkgs
-includes_no_install_recommends(command) if {
-	install_regexp := sprintf(`apt-get%sinstall%s%s%s`, [optional_not_related_flags, optional_not_related_flags, pkgs, combined_flags])
-	regex.match(install_regexp, command)
+skips_recommends(args) if {
+	some arg in args
+	startswith(arg, "--option=")
+	no_recommends_option(substring(arg, count("--option="), -1))
 }
+
+no_recommends_option(value) if regex.match(`(?i)^apt::install-recommends=(false|no|0|off)$`, value)
