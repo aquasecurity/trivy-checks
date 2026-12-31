@@ -120,3 +120,43 @@ test_basic_allowed if {
 
 	count(r) == 0
 }
+
+run_input(cmd) := {"Stages": [{"Name": "opensuse/leap:15.6", "Commands": [
+	{
+		"Cmd": "from",
+		"Value": ["opensuse/leap:15.6"],
+	},
+	{
+		"Cmd": "run",
+		"Value": [cmd],
+	},
+]}]}
+
+test_options_before_install_denied if {
+	every cmd in [
+		"zypper -n in curl",
+		"zypper --non-interactive --gpg-auto-import-keys in -y curl",
+		"zypper --root /mnt in -y curl",
+		"sudo zypper install -y curl",
+		"/usr/bin/zypper install -y curl",
+		"zypper install -y curl && zypper clean && zypper -n in wget",
+	] {
+		r := deny with input as run_input(cmd)
+		count(r) == 1
+	}
+}
+
+test_options_before_clean_and_other_commands_allowed if {
+	every cmd in [
+		"zypper -n install curl && zypper -n clean -a",
+		"zypper -n in curl && zypper --non-interactive cc --all",
+		"/usr/bin/zypper install -y curl && /usr/bin/zypper clean",
+		"zypper info bash",
+		"zypper removerepo oss",
+		"zypper patches",
+		"zypper -n refresh",
+	] {
+		r := deny with input as run_input(cmd)
+		count(r) == 0
+	}
+}
