@@ -1,7 +1,7 @@
 # METADATA
 # title: No unauthorized access to API Gateway methods
 # description: |
-#   API Gateway methods should generally be protected by authorization or api key. OPTION verb calls can be used without authorization
+#   API Gateway methods should generally be protected by authorization or api key. OPTIONS verb calls can be used without authorization
 # scope: package
 # schemas:
 #   - input: schema["cloud"]
@@ -41,7 +41,7 @@ deny contains res if {
 	res := result.new("Authorization is not enabled for this method.", method.authorizationtype)
 }
 
-method_is_not_option(method) if value.is_not_equal(method.httpmethod, "OPTION")
+method_is_not_option(method) if value.is_not_equal(method.httpmethod, "OPTIONS")
 
 method_is_not_option(method) if not method.httpmethod
 

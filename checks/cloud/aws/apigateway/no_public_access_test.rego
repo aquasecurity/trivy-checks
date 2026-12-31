@@ -10,8 +10,9 @@ test_deny_get_method_without_auth if {
 	test.assert_count(check.deny, 1) with input as inp
 }
 
-test_allow_option_method if {
-	test.assert_empty(check.deny) with input as input_with_method({"httpmethod": {"value": "OPTION"}})
+test_allow_options_method if {
+	inp := input_with_method({"httpmethod": {"value": "OPTIONS"}, "authorizationtype": {"value": "NONE"}})
+	test.assert_empty(check.deny) with input as inp
 }
 
 test_allow_get_method_with_auth if {
