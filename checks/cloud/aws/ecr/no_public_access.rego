@@ -34,6 +34,7 @@ deny contains res if {
 	some policy in repo.policies
 	value := json.unmarshal(policy.document.value)
 	some statement in value.Statement
+	statement.Effect == "Allow"
 	has_ecr_action(statement)
 	has_public_access(statement)
 	res := result.new("Policy provides public access to the ECR repository.", policy.document)
