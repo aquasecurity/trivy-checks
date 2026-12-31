@@ -1,5 +1,5 @@
 
-API Gateway methods should generally be protected by authorization or api key. OPTION verb calls can be used without authorization
+API Gateway methods should generally be protected by authorization or api key. OPTIONS verb calls can be used without authorization
 
 
 ### Impact
