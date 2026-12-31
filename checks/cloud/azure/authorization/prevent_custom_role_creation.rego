@@ -41,8 +41,9 @@ deny contains res if {
 	)
 }
 
-dangerous_actions := {"Microsoft.Authorization/roleDefinitions/write", "Microsoft.Authorization/*/Write", "Microsoft.Authorization/*", "*"}
+role_definition_write := "microsoft.authorization/roledefinitions/write"
 
+# Actions are case-insensitive, and a wildcard matches any part of the action, including slashes.
 allows_custom_role_creation(action_value) if {
-	action_value in dangerous_actions
+	glob.match(lower(action_value), null, role_definition_write)
 }

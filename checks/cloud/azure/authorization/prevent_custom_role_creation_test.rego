@@ -54,4 +54,35 @@ test_deny_role_with_mixed_permissions_including_dangerous if {
 	count(res) == 1
 }
 
+test_deny_role_with_action_matching_role_definition_write[action] if {
+	some action in [
+		"Microsoft.Authorization/roleDefinitions/*",
+		"Microsoft.Authorization/*/write",
+		"Microsoft.Authorization/*/Write",
+		"*/write",
+		"microsoft.authorization/roledefinitions/write",
+	]
+	inp := build_input({"permissions": [{"actions": [{"value": action}]}]})
+	res := check.deny with input as inp
+	count(res) == 1
+}
+
+test_allow_role_with_wildcard_not_matching_role_definition_write[action] if {
+	some action in [
+		"*/read",
+		"Microsoft.Authorization/*/read",
+		"Microsoft.Authorization/roleAssignments/*",
+		"Microsoft.Compute/*",
+	]
+	inp := build_input({"permissions": [{"actions": [{"value": action}]}]})
+	res := check.deny with input as inp
+	res == set()
+}
+
+test_allow_role_with_unresolvable_action if {
+	inp := build_input({"permissions": [{"actions": [{"value": "", "unresolvable": true}]}]})
+	res := check.deny with input as inp
+	res == set()
+}
+
 build_input(roledef) := {"azure": {"authorization": {"roledefinitions": [roledef]}}}
