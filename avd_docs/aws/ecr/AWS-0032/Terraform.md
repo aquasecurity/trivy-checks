@@ -25,6 +25,26 @@ resource "aws_ecr_repository_policy" "example" {
  EOF
 }
 ```
+```hcl
+resource "aws_ecr_repository" "example" {
+  name = "bar"
+}
+
+resource "aws_ecr_repository_policy" "example" {
+  repository = aws_ecr_repository.example.name
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Sid       = "DenyDelete"
+        Effect    = "Deny"
+        Principal = "*"
+        Action    = ["ecr:DeleteRepository"]
+      }
+    ]
+  })
+}
+```
 
 #### Remediation Links
  - https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/ecr_repository_policy#policy
