@@ -26,6 +26,8 @@ package builtin.aws.iam.aws0345
 
 import rego.v1
 
+import data.lib.aws.iam
+
 dangerous_actions := {"s3:*"}
 
 is_action_allowed(statements, action_to_check) := action if {
@@ -49,18 +51,8 @@ allowed_s3_dangerous_actions(document) := [action |
 	action := is_action_allowed(value.Statement, action_to_check)
 ]
 
-policy_documents contains policy.document if {
-	some policy in input.aws.iam.policies
-}
-
-policy_documents contains policy.document if {
-	some kind in ["roles", "groups", "users"]
-	some principal in input.aws.iam[kind]
-	some policy in principal.policies
-}
-
 deny contains res if {
-	some document in policy_documents
+	some document in iam.policy_documents
 	some action in allowed_s3_dangerous_actions(document.value)
 	res := result.new(
 		sprintf("IAM policy allows '%s' action", [action]),
