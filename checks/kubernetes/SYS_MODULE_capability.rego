@@ -39,7 +39,7 @@ import data.lib.kubernetes
 # 'SYS_MODULE' in securityContext.capabilities.add.
 getCapsSysModule contains container if {
 	container := kubernetes.containers[_]
-	container.securityContext.capabilities.add[_] == "SYS_MODULE"
+	kubernetes.added_capability(container, "SYS_MODULE")
 }
 
 deny contains res if {

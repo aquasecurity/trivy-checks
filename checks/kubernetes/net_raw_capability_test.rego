@@ -77,3 +77,35 @@ test_net_raw_finding_points_at_the_container if {
 	r[_].msg == "container container-a of pod net-raw-pod in default namespace should not include 'NET_RAW' in securityContext.capabilities.add"
 	r[_].startline == 7
 }
+
+# containerd and CRI-O upper-case the capability names, CRI-O also accepts a
+# "CAP_" prefix, and "ALL" adds every capability
+test_cap_add_net_raw_other_forms_denied if {
+	every add in ["net_raw", "CAP_NET_RAW", "ALL"] {
+		r := deny with input as {
+			"apiVersion": "v1",
+			"kind": "Pod",
+			"metadata": {"name": "hello-net-raw-capabilities"},
+			"spec": {"containers": [{
+				"image": "busybox",
+				"name": "hello",
+				"securityContext": {"capabilities": {"add": [add]}},
+			}]},
+		}
+		count(r) == 1
+	}
+}
+
+test_cap_add_other_capability_allowed if {
+	r := deny with input as {
+		"apiVersion": "v1",
+		"kind": "Pod",
+		"metadata": {"name": "hello-capabilities"},
+		"spec": {"containers": [{
+			"image": "busybox",
+			"name": "hello",
+			"securityContext": {"capabilities": {"add": ["CHOWN", "cap_net_bind_service"]}},
+		}]},
+	}
+	count(r) == 0
+}

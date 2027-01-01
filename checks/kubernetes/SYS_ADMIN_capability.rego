@@ -41,7 +41,7 @@ default failCapsSysAdmin := false
 # 'SYS_ADMIN' in securityContext.capabilities.add.
 getCapsSysAdmin contains container if {
 	container := kubernetes.containers[_]
-	container.securityContext.capabilities.add[_] == "SYS_ADMIN"
+	kubernetes.added_capability(container, "SYS_ADMIN")
 }
 
 deny contains res if {
