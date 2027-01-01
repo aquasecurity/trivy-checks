@@ -99,16 +99,12 @@ retrive_name_and_default(instruction) := vals if {
 	]
 }
 
-split_args(arg) := [name, ""] if {
-	parts := split(arg, "=")
-	count(parts) == 1
-	name := parts[0]
-}
-
-split_args(arg) := parts if {
-	parts := split(arg, "=")
-	count(parts) == 2
-}
+split_args(arg) := [name, val] if {
+	idx := indexof(arg, "=")
+	idx > 0
+	name := substring(arg, 0, idx)
+	val := substring(arg, idx + 1, -1)
+} else := [arg, ""]
 
 default_envs := {
 	"AWS_ACCESS_KEY_ID", # https://docs.aws.amazon.com/cli/v1/userguide/cli-configure-envvars.html
