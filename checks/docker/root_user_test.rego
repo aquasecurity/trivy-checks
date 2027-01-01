@@ -412,3 +412,35 @@ test_multi_stage_build_with_global_arg_denied_if_last_stage_inherits_root if {
 	count(r) == 1
 	startswith(r[_].msg, "Last USER command in Dockerfile should not be 'root'")
 }
+
+# the runtime reads a numeric user with strconv.Atoi, so these are uid 0 too
+test_last_root_as_padded_uid_number_denied if {
+	every user in ["00", "000:0", "+0"] {
+		r := deny with input as {"Stages": [{
+			"Name": "alpine:3.13",
+			"Commands": [{
+				"Cmd": "user",
+				"Value": [user],
+				"StartLine": 1,
+				"Stage": 1,
+			}],
+		}]}
+		count(r) > 0
+		startswith(r[_].msg, "Last USER command in Dockerfile should not be 'root'")
+	}
+}
+
+test_last_uid_starting_with_zero_allowed if {
+	every user in ["01000", "0x", "10"] {
+		r := deny with input as {"Stages": [{
+			"Name": "alpine:3.13",
+			"Commands": [{
+				"Cmd": "user",
+				"Value": [user],
+				"StartLine": 1,
+				"Stage": 1,
+			}],
+		}]}
+		count(r) == 0
+	}
+}
