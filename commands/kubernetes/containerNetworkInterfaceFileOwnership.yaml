@@ -3,7 +3,7 @@
   key: containerNetworkInterfaceFileOwnership
   title: Container Network Interface file ownership
   nodeType: master
-  audit: stat -c %U:%G /*/cni/*
+  audit: find /etc/cni/net.d -type f -exec stat -c %U:%G {} \;
   platforms:
     - k8s
     - rke2
