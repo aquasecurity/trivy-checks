@@ -32,11 +32,14 @@ test_deny[name] if {
 			}]}),
 			"expected": "Container of Pod 'test' should set 'spec.automountServiceAccountToken' to false",
 		},
-		"pod without automountServiceAccountToken without mount at token path": {"input": build_input("Pod", {"containers": [{
-			"name": "nginx",
-			"image": "nginx",
-			"volumeMounts": [{"name": "serviceaccount-vm"}],
-		}]})},
+		"pod without automountServiceAccountToken without mount at token path": {
+			"input": build_input("Pod", {"containers": [{
+				"name": "nginx",
+				"image": "nginx",
+				"volumeMounts": [{"name": "serviceaccount-vm"}],
+			}]}),
+			"expected": "Container of Pod 'test' should set 'spec.automountServiceAccountToken' to false",
+		},
 		"pod with automountServiceAccountToken false": {"input": build_input("Pod", {
 			"automountServiceAccountToken": false,
 			"containers": [{

@@ -25,18 +25,10 @@ package builtin.kubernetes.KSV036
 import rego.v1
 
 import data.lib.kubernetes
-import data.lib.utils
 
+# Report when automountServiceAccountToken is not explicitly disabled.
 mountServiceAccountToken(pod) if {
-	utils.has_key(pod.spec, "automountServiceAccountToken")
-	pod.spec.automountServiceAccountToken == true
-}
-
-# if there is no automountServiceAccountToken spec, check on volumeMount in containers. Service Account token is mounted on /var/run/secrets/kubernetes.io/serviceaccount
-mountServiceAccountToken(pod) if {
-	not utils.has_key(pod.spec, "automountServiceAccountToken")
-	some container in kubernetes.pod_containers(pod)
-	"/var/run/secrets/kubernetes.io/serviceaccount" == container.volumeMounts[_].mountPath
+	object.get(pod.spec, "automountServiceAccountToken", null) != false
 }
 
 deny contains res if {
