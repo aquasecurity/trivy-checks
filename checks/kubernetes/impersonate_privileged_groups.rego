@@ -25,10 +25,13 @@ import rego.v1
 
 readKinds := ["Role", "ClusterRole"]
 
+# groups are served by the core API group, which RBAC rules write as "".
+impersonateAPIGroups := ["", "*"]
+
 impersonatePrivilegedGroups contains input.rules[ru] if {
 	some ru
 	input.kind == readKinds[_]
-	input.rules[ru].apiGroups[_] == "*"
+	input.rules[ru].apiGroups[_] == impersonateAPIGroups[_]
 	input.rules[ru].resources[_] == "groups"
 	input.rules[ru].verbs[_] == "impersonate"
 }
