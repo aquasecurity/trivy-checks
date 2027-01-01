@@ -75,10 +75,11 @@ fail_last_user_root contains lastUser if {
 }
 
 # fail_last_user_root is true if the last USER command
-# value is "0"
+# value is uid 0. The runtime reads a numeric user with strconv.Atoi,
+# so "00" and "+0" are uid 0 as well.
 fail_last_user_root contains lastUser if {
 	lastUser := final_users[count(final_users) - 1]
-	regex.match("^0(:.+){0,1}$", lastUser.Value[0])
+	regex.match(`^\+?0+(:.+){0,1}$`, lastUser.Value[0])
 }
 
 deny contains res if {
