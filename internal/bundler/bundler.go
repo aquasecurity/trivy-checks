@@ -11,9 +11,15 @@ import (
 	"strings"
 )
 
+const (
+	extRego = ".rego"
+	extYAML = ".yaml"
+)
+
 type copyJob struct {
 	from string
 	to   string
+	ext  string // only files with this extension are copied
 }
 
 // FileFilter is a function that determines whether a given file path
@@ -60,19 +66,19 @@ func New(root string, fsys fs.FS, opts ...Option) *Bundler {
 		prefix:  "",
 		filters: defaultFilters(),
 		jobs: []copyJob{
-			{"checks/kubernetes", "policies/kubernetes/policies"},
-			{"checks/cloud", "policies/cloud/policies"},
-			{"checks/docker", "policies/docker/policies"},
+			{"checks/kubernetes", "policies/kubernetes/policies", extRego},
+			{"checks/cloud", "policies/cloud/policies", extRego},
+			{"checks/docker", "policies/docker/policies", extRego},
 
-			{"lib/kubernetes", "policies/kubernetes/lib"},
-			{"lib/cloud", "policies/cloud/lib"},
-			{"lib/docker", "policies/docker/lib"},
-			{"lib/test", "policies/test/lib"},
+			{"lib/kubernetes", "policies/kubernetes/lib", extRego},
+			{"lib/cloud", "policies/cloud/lib", extRego},
+			{"lib/docker", "policies/docker/lib", extRego},
+			{"lib/test", "policies/test/lib", extRego},
 
-			{"commands/kubernetes", "commands/kubernetes"},
-			{"commands/config", "commands/config"},
+			{"commands/kubernetes", "commands/kubernetes", extYAML},
+			{"commands/config", "commands/config", extYAML},
 
-			{"pkg/compliance", "specs/compliance"},
+			{"pkg/compliance", "specs/compliance", extYAML},
 		},
 	}
 
@@ -84,18 +90,6 @@ func New(root string, fsys fs.FS, opts ...Option) *Bundler {
 
 func defaultFilters() []FileFilter {
 	return []FileFilter{
-		func(path string) bool {
-			// Excluding YAML only for the checks directory
-			if !strings.HasPrefix(path, "checks") {
-				return true
-			}
-			ext := filepath.Ext(path)
-			return ext == ".rego"
-		},
-		func(path string) bool {
-			ext := filepath.Ext(path)
-			return ext != ".go" && ext != ".md"
-		},
 		func(path string) bool {
 			return !strings.HasSuffix(path, "_test.rego")
 		},
@@ -123,7 +117,7 @@ func (b *Bundler) prepareFiles() error {
 				return err
 			}
 
-			if info.IsDir() {
+			if info.IsDir() || filepath.Ext(path) != job.ext {
 				return nil
 			}
 
