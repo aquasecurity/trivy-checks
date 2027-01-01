@@ -43,7 +43,7 @@ deny contains res if {
 
 	some source in net.all_ips_sources(rule.sourceranges)
 
-	rule.firewallrule.protocol.value == "tcp"
+	net.is_tcp_protocol(rule.firewallrule.protocol.value)
 	some port in rule.firewallrule.ports
 	net.is_port_range_include(port.start.value, port.end.value, net.rdp_port)
 
