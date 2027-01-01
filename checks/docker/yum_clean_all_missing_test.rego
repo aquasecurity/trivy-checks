@@ -171,3 +171,31 @@ test_allow_only_clean if {
 
 	count(r) == 0
 }
+
+test_scripts_run_by_shell[name] if {
+	some name, tc in {
+		"sh -c denied": {
+			"run": {"Value": [`sh -c "yum install -y gcc"`]},
+			"expected": 1,
+		},
+		"sh -c allowed": {
+			"run": {"Value": [`sh -c "yum install -y gcc && yum clean all"`]},
+			"expected": 0,
+		},
+		"clean in sh -c after install allowed": {
+			"run": {"Value": [`yum install -y gcc && sh -c "yum clean all"`]},
+			"expected": 0,
+		},
+		"exec form with shell denied": {
+			"run": {"JSON": true, "Value": ["/bin/sh", "-c", "yum install -y gcc"]},
+			"expected": 1,
+		},
+		"heredoc to shell denied": {
+			"run": {"Value": ["bash -e <<EOF\nyum install -y gcc\nEOF"]},
+			"expected": 1,
+		},
+	}
+
+	r := deny with input as {"Stages": [{"Name": "centos:7", "Commands": [object.union({"Cmd": "run"}, tc.run)]}]}
+	count(r) == tc.expected
+}
