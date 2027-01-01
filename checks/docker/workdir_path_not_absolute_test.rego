@@ -112,10 +112,15 @@ test_relative_work_dir_with_windows_path_inside_denied if {
 			"Cmd": "workdir",
 			"Value": ["build/C:\\app"],
 		},
+		{
+			"Cmd": "workdir",
+			"Value": ["build/C:/app"],
+		},
 	]}]}
 
-	count(r) == 1
+	count(r) == 2
 	r[_].msg == "WORKDIR path 'build/C:\\app' should be absolute"
+	r[_].msg == "WORKDIR path 'build/C:/app' should be absolute"
 }
 
 test_work_dir_starting_with_variable_or_drive_allowed if {
@@ -143,6 +148,10 @@ test_work_dir_starting_with_variable_or_drive_allowed if {
 		{
 			"Cmd": "workdir",
 			"Value": ["\"C:\\app\""],
+		},
+		{
+			"Cmd": "workdir",
+			"Value": ["C:/app"],
 		},
 	]}]}
 
