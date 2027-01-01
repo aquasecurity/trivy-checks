@@ -1,5 +1,5 @@
 
-Configure snapshot retention for redis cluster
+Configure snapshot retention for the cluster or replication group
 
 ```yaml
 Resources:
@@ -24,6 +24,17 @@ Resources:
     Type: AWS::ElastiCache::CacheCluster
     Properties:
       Engine: memcached
+```
+```yaml
+Resources:
+  GoodExample:
+    Type: AWS::ElastiCache::ReplicationGroup
+    Properties:
+      ReplicationGroupDescription: example
+      Engine: valkey
+      CacheNodeType: cache.t4g.small
+      NumCacheClusters: 1
+      SnapshotRetentionLimit: 7
 ```
 
 

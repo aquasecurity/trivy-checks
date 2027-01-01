@@ -21,6 +21,16 @@ cloudformation:
           Type: AWS::ElastiCache::CacheCluster
           Properties:
             Engine: memcached
+    - |-
+      Resources:
+        GoodExample:
+          Type: AWS::ElastiCache::ReplicationGroup
+          Properties:
+            ReplicationGroupDescription: example
+            Engine: valkey
+            CacheNodeType: cache.t4g.small
+            NumCacheClusters: 1
+            SnapshotRetentionLimit: 7
   bad:
     - |-
       Resources:
@@ -29,9 +39,19 @@ cloudformation:
           Properties:
             Engine: redis
             CacheNodeType: cache.m3.medium
+    - |-
+      Resources:
+        BadExample:
+          Type: AWS::ElastiCache::ReplicationGroup
+          Properties:
+            ReplicationGroupDescription: example
+            Engine: valkey
+            CacheNodeType: cache.t4g.small
+            NumCacheClusters: 1
 terraform:
   links:
     - https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/elasticache_cluster#snapshot_retention_limit
+    - https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/elasticache_replication_group#snapshot_retention_limit
   good:
     - |-
       resource "aws_elasticache_cluster" "good_example" {
@@ -49,9 +69,35 @@ terraform:
         engine    = "redis"
         node_type = "cache.t1.micro"
       }
+    - |-
+      resource "aws_elasticache_replication_group" "good_example" {
+        replication_group_id     = "example"
+        description              = "example"
+        engine                   = "valkey"
+        node_type                = "cache.t4g.small"
+        num_cache_clusters       = 1
+        snapshot_retention_limit = 5
+      }
   bad:
     - |-
       resource "aws_elasticache_cluster" "bad_example" {
         engine    = "redis"
         node_type = "cache.m4.large"
+      }
+    - |-
+      resource "aws_elasticache_replication_group" "bad_example" {
+        replication_group_id = "example"
+        description          = "example"
+        engine               = "valkey"
+        node_type            = "cache.t4g.small"
+        num_cache_clusters   = 1
+      }
+    - |-
+      resource "aws_elasticache_replication_group" "bad_example" {
+        replication_group_id     = "example"
+        description              = "example"
+        engine                   = "valkey"
+        node_type                = "cache.t4g.small"
+        num_cache_clusters       = 1
+        snapshot_retention_limit = 0
       }
