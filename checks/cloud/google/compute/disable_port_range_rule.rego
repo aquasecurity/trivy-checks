@@ -43,6 +43,8 @@ max_port_range_size := custom_max_range if {
 deny contains res if {
 	some network in input.google.compute.networks
 	some rule in network.firewall.ingressrules
+	rule.firewallrule.isallow.value
+	rule.firewallrule.enforced.value
 	some port in rule.firewallrule.ports
 	port_range_size := port.end.value - port.start.value
 	port_range_size > max_port_range_size
