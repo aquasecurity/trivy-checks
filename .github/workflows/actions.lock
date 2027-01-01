@@ -15,7 +15,7 @@ workflows:
         - 'actions/checkout@v7.0.1'
         - 'actions/setup-go@v7.1.0'
         - 'docker/login-action@v4.8.0'
-        - 'oras-project/setup-oras@v2.0.4'
+        - 'oras-project/setup-oras@v2.0.5'
     '.github/workflows/test.yaml':
         - 'actions/checkout@v7.0.1'
         - 'actions/setup-go@v7.1.0'
@@ -46,9 +46,9 @@ dependencies:
         commit: 'sha1-761188c3b435761fa254beca508a44875619648f'
         owner_id: 16468693
         repo_id: 668633487
-    'oras-project/setup-oras@v2.0.4':
-        ref: 'v2.0.4'
-        commit: 'sha1-ac735097e22fe643015b0d19645f7c9a69942128'
+    'oras-project/setup-oras@v2.0.5':
+        ref: 'v2.0.5'
+        commit: 'sha1-7aaaa39a92a58d993bf61fb110ec1fe52ce4b965'
         owner_id: 81890686
         repo_id: 590286646
     'zizmorcore/zizmor-action@v0.9.2':
