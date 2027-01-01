@@ -52,6 +52,13 @@ stage_instructions(typ) := {stage: instructions |
 	]
 }
 
+# stage_alias returns the stage name set by "FROM <image> AS <name>" in lower case,
+# because Docker matches stage names case-insensitively.
+stage_alias(instruction) := lower(instruction.Value[2]) if {
+	count(instruction.Value) == 3
+	lower(instruction.Value[1]) == "as"
+}
+
 split_cmd(s) := sh.parse_commands(s)
 
 command_indexes(cmds, cmds_to_check, package_manager) := cmd_indexes if {
