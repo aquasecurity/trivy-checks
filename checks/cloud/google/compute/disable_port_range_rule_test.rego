@@ -5,7 +5,7 @@ import rego.v1
 import data.builtin.google.compute.google0074 as check
 
 test_deny_large_port_range if {
-	inp := {"google": {"compute": {"networks": [{"firewall": {"ingressrules": [{"firewallrule": {"ports": [{
+	inp := {"google": {"compute": {"networks": [{"firewall": {"ingressrules": [{"firewallrule": {"isallow": {"value": true}, "enforced": {"value": true}, "ports": [{
 		"start": {"value": 8000},
 		"end": {"value": (8000 + check.max_port_range_size) + 1}, # 21 ports (exceeds limit)
 	}]}}]}}]}}}
@@ -15,7 +15,7 @@ test_deny_large_port_range if {
 }
 
 test_allow_small_port_range if {
-	inp := {"google": {"compute": {"networks": [{"firewall": {"ingressrules": [{"firewallrule": {"ports": [{
+	inp := {"google": {"compute": {"networks": [{"firewall": {"ingressrules": [{"firewallrule": {"isallow": {"value": true}, "enforced": {"value": true}, "ports": [{
 		"start": {"value": 8000},
 		"end": {"value": (8000 + check.max_port_range_size) - 1}, # 19 ports (within limit)
 	}]}}]}}]}}}
@@ -25,10 +25,26 @@ test_allow_small_port_range if {
 }
 
 test_allow_exact_threshold if {
-	inp := {"google": {"compute": {"networks": [{"firewall": {"ingressrules": [{"firewallrule": {"ports": [{
+	inp := {"google": {"compute": {"networks": [{"firewall": {"ingressrules": [{"firewallrule": {"isallow": {"value": true}, "enforced": {"value": true}, "ports": [{
 		"start": {"value": 8000},
 		"end": {"value": 8000 + check.max_port_range_size}, # 20 ports (exactly at limit)
 	}]}}]}}]}}}
+
+	res := check.deny with input as inp
+	res == set()
+}
+
+test_allow_inactive_rule[name] if {
+	some name, tc in {
+		"deny rule": {"isallow": false, "enforced": true},
+		"disabled rule": {"isallow": true, "enforced": false},
+	}
+
+	inp := {"google": {"compute": {"networks": [{"firewall": {"ingressrules": [{"firewallrule": {
+		"isallow": {"value": tc.isallow},
+		"enforced": {"value": tc.enforced},
+		"ports": [{"start": {"value": 0}, "end": {"value": 65535}}],
+	}}]}}]}}}
 
 	res := check.deny with input as inp
 	res == set()
@@ -62,7 +78,7 @@ test_check_port_range_custom_limits[name] if {
 		},
 	}
 
-	inp := {"google": {"compute": {"networks": [{"firewall": {"ingressrules": [{"firewallrule": {"ports": [{
+	inp := {"google": {"compute": {"networks": [{"firewall": {"ingressrules": [{"firewallrule": {"isallow": {"value": true}, "enforced": {"value": true}, "ports": [{
 		"start": {"value": tc.start_port},
 		"end": {"value": tc.end_port},
 	}]}}]}}]}}}
