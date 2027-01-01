@@ -44,3 +44,24 @@ test_deny_retention_limit_zero if {
 
 	test.assert_equal_message("Cluster snapshot retention is not enabled.", check.deny) with input as inp
 }
+
+test_allow_replication_group_retention_limit_greater_than_zero if {
+	inp := {"aws": {"elasticache": {"replicationgroups": [{"snapshotretentionlimit": {"value": 1}}]}}}
+
+	test.assert_empty(check.deny) with input as inp
+}
+
+test_allow_replication_group_retention_limit_unresolvable if {
+	inp := {"aws": {"elasticache": {"replicationgroups": [{"snapshotretentionlimit": {
+		"value": 0,
+		"unresolvable": true,
+	}}]}}}
+
+	test.assert_empty(check.deny) with input as inp
+}
+
+test_deny_replication_group_retention_limit_zero if {
+	inp := {"aws": {"elasticache": {"replicationgroups": [{"snapshotretentionlimit": {"value": 0}}]}}}
+
+	test.assert_equal_message("Replication group snapshot retention is not enabled.", check.deny) with input as inp
+}

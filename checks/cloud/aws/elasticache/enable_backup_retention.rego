@@ -1,7 +1,7 @@
 # METADATA
-# title: Redis cluster should have backup retention turned on
+# title: Redis and Valkey clusters should have backup retention turned on
 # description: |
-#   Redis clusters should have a snapshot retention time to ensure that they are backed up and can be restored if required.
+#   Redis and Valkey clusters, including replication groups, should have a snapshot retention time to ensure that they are backed up and can be restored if required.
 # scope: package
 # schemas:
 #   - input: schema["cloud"]
@@ -17,7 +17,8 @@
 #   provider: aws
 #   service: elasticache
 #   severity: MEDIUM
-#   recommended_action: Configure snapshot retention for redis cluster
+#   minimum_trivy_version: 0.78.0
+#   recommended_action: Configure snapshot retention for the cluster or replication group
 #   input:
 #     selector:
 #       - type: cloud
@@ -41,4 +42,10 @@ deny contains res if {
 	value.is_not_equal(cluster.nodetype, "cache.t1.micro")
 	value.is_equal(cluster.snapshotretentionlimit, 0)
 	res := result.new("Cluster snapshot retention is not enabled.", cluster.snapshotretentionlimit)
+}
+
+deny contains res if {
+	some group in input.aws.elasticache.replicationgroups
+	value.is_equal(group.snapshotretentionlimit, 0)
+	res := result.new("Replication group snapshot retention is not enabled.", group.snapshotretentionlimit)
 }
