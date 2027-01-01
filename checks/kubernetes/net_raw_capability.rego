@@ -39,7 +39,7 @@ import data.lib.kubernetes
 # 'NET_RAW' in securityContext.capabilities.add.
 getCapsNetRaw contains container if {
 	container := kubernetes.containers[_]
-	container.securityContext.capabilities.add[_] == "NET_RAW"
+	kubernetes.added_capability(container, "NET_RAW")
 }
 
 deny contains res if {

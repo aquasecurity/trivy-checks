@@ -164,8 +164,12 @@ dropped_capability(container, cap) if {
 	container.securityContext.capabilities.drop[_] == cap
 }
 
+# added_capability is true when the container adds cap, in any form that the
+# container runtimes accept: containerd and CRI-O upper-case the name, CRI-O
+# also accepts a "CAP_" prefix, and "ALL" adds every capability.
 added_capability(container, cap) if {
-	container.securityContext.capabilities.add[_] == cap
+	added := trim_prefix(upper(container.securityContext.capabilities.add[_]), "CAP_")
+	added in {cap, "ALL"}
 }
 
 has_field(obj, field) if {
